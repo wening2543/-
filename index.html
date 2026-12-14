@@ -60,6 +60,8 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 .cites summary{cursor:pointer;font-weight:600}
 .cites pre{white-space:pre-wrap;font:13px/1.5 inherit;background:light-dark(#fde9e3,#33251f);padding:8px;border-radius:6px;max-height:200px;overflow:auto}
 #dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}#dataTbl th:nth-child(n+3),#dataTbl td:nth-child(n+3){white-space:nowrap}
+#stepTabs button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}#stepTabs button[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+#pEdit{min-height:280px;font:14px/1.6 inherit}
 .warn{border-left:4px solid var(--claret);padding:8px 12px;background:light-dark(#fde9e3,#33251f);margin:10px 0;font-size:14px}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
@@ -96,6 +98,11 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     <div id="stepChecks"></div>
     <label><input type="checkbox" id="f_chain" checked style="width:auto;margin-right:6px">把前面步驟的結果帶入後面步驟（建議開啟）</label>
     <label><input type="checkbox" id="f_strict" checked style="width:auto;margin-right:6px">只能根據資料庫內容回答（嚴格模式）</label>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:14px">共通規則（所有步驟共用的系統提示詞）</summary>
+      <label for="sysStrict">嚴格模式規則</label><textarea id="sysStrict" style="min-height:160px;font-size:14px"></textarea>
+      <label for="sysLoose">一般模式規則</label><textarea id="sysLoose" style="min-height:100px;font-size:14px"></textarea>
+      <div class="row" style="margin-top:8px"><button type="button" class="ghost" id="saveSys">儲存規則</button><button type="button" class="ghost" id="resetSys">還原預設</button></div>
+    </details>
     <p class="note" id="storeHint"></p>
     <div class="row" style="margin-top:14px">
       <button type="submit" id="genBtn">執行勾選的步驟</button>
@@ -114,8 +121,9 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
         <button type="button" class="ghost" id="dlBtn">下載 .md</button>
       </div>
     </div>
-    <div class="scroll row" id="stepNav" style="margin:12px 0;flex-wrap:nowrap"></div>
-    <div id="result"><p class="empty">勾選步驟後按「執行」，每個步驟完成後會依序顯示在這裡。</p></div>
+    <div class="row" id="stepTabs" role="tablist" style="margin:12px 0;gap:4px"></div>
+    <div id="page-all"><div id="result"><p class="empty">勾選步驟後按「執行」，或點上方的步驟分頁單獨執行、修改提示詞。</p></div></div>
+    <div id="page-step" hidden></div>
   </div>
 </div>
 </section>
@@ -576,23 +584,41 @@ const STEPS = [
 - 最後給出 3–5 條最終決策建議。` }
 ];
 
-const SYS_STRICT = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
+const SYS_STRICT_DEF = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
 規則：
 1. 事實、財務數字、市占率、市場數據與案例，只能使用使用者訊息中「參考資料」區塊的內容，不得用你自己的訓練知識補充，也不得編造任何數字。
 2. 重要數據與判斷要用【檔名】標明出處。
 3. 參考資料中找不到的資料，請明確寫「資料庫中沒有相關資料」，並列出需要補充的資料（例如：2024 年報、美國潮玩市場規模報告），不要自行推測數字。
 4. 分析框架的推論（例如 VRIO 判斷）可以由你根據參考資料推導，但要寫出依據。`;
-const SYS_LOOSE = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
+const SYS_LOOSE_DEF = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
 優先使用使用者訊息中「參考資料」區塊的內容，並用【檔名】標註出處。若需要參考資料以外的一般知識，請標示「（一般知識，非資料庫內容）」。不得編造數字。`;
 
-function fill(s, d){ return s.replace(/\{(\w+)\}/g, (_, k) => d[k] || '（未填）') }
+/* ---------- 可修改的提示詞：預設 → 網站 data/prompts.json → 本機修改 ---------- */
+const defaultPrompt = i => `請完成「步驟${i + 1}：${STEPS[i].t}」（使用框架：${STEPS[i].f}），以 Markdown 輸出，標題用「## 步驟${i + 1}：${STEPS[i].t}」，小節用 ###，比較內容盡量用表格。\n\n${STEPS[i].p}\n\n最後加一小節「### 本步驟結論」，3–5 點。`;
+const PROMPTS = { site: {}, local: {} };
+try { PROMPTS.local = JSON.parse(ls.get('gm_prompts') || '{}') } catch (e) {}
+const getPrompt = k => PROMPTS.local[k] ?? PROMPTS.site[k] ?? (k === 'sysStrict' ? SYS_STRICT_DEF : k === 'sysLoose' ? SYS_LOOSE_DEF : defaultPrompt(+k.slice(4)));
+const isCustom = k => PROMPTS.local[k] !== undefined || PROMPTS.site[k] !== undefined;
+function setPrompt(k, v){
+  const base = PROMPTS.site[k] ?? (k === 'sysStrict' ? SYS_STRICT_DEF : k === 'sysLoose' ? SYS_LOOSE_DEF : defaultPrompt(+k.slice(4)));
+  if (v === null || v === base) delete PROMPTS.local[k]; else PROMPTS.local[k] = v;
+  ls.set('gm_prompts', JSON.stringify(PROMPTS.local));
+}
+async function loadSitePrompts(){
+  try { const r = await fetch('data/prompts.json', { cache: 'no-cache' }); if (r.ok) PROMPTS.site = await r.json() } catch (e) {}
+  fillSys(); if (curPage !== 'all') renderStepPage(curPage);
+}
+function fillSys(){ $('sysStrict').value = getPrompt('sysStrict'); $('sysLoose').value = getPrompt('sysLoose') }
+$('saveSys').addEventListener('click', () => { setPrompt('sysStrict', $('sysStrict').value); setPrompt('sysLoose', $('sysLoose').value); setStatus($('genStatus'), '已儲存共通規則（這台電腦）。', 'ok') });
+$('resetSys').addEventListener('click', () => { delete PROMPTS.local.sysStrict; delete PROMPTS.local.sysLoose; delete PROMPTS.site.sysStrict; delete PROMPTS.site.sysLoose; ls.set('gm_prompts', JSON.stringify(PROMPTS.local)); fillSys(); setStatus($('genStatus'), '已還原預設規則。按任一步驟頁的「儲存提示詞到 GitHub」可同步到網站。', 'ok') });
+
+function fill(s, d){ return s.replace(/\{(\w+)\}/g, (m, k) => k in d ? (d[k] || '（未填）') : m) }
 function buildStepPrompt(i, d, prev, ctx){
-  const s = STEPS[i];
   let p = '';
   p += ctx.length ? `# 參考資料（共 ${ctx.length} 份）\n` + ctx.map(f => `\n<<<資料開始【${f.file}】${f.partial ? '（節錄）' : ''}>>>\n${f.text}\n<<<資料結束【${f.file}】>>>`).join('\n') + '\n\n' : '# 參考資料\n（本步驟沒有任何參考資料）\n\n';
   p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.focus ? `分析重點：${d.focus}\n` : '');
   if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
-  p += `\n# 任務\n請完成「步驟${i + 1}：${s.t}」（使用框架：${s.f}），以 Markdown 輸出，標題用「## 步驟${i + 1}：${s.t}」，小節用 ###，比較內容盡量用表格。\n\n${fill(s.p, d)}\n\n最後加一小節「### 本步驟結論」，3–5 點。`;
+  p += `\n# 任務\n` + fill(getPrompt('step' + i), d);
   return p;
 }
 
@@ -647,16 +673,71 @@ function usedHtml(s){
 function render(){
   if (!report) return;
   const done = Object.keys(report.steps).map(Number).sort((a, b) => a - b);
-  $('stepNav').innerHTML = done.map(i => `<button type="button" class="ghost" data-jump="${i}" style="flex:none">${i + 1}. ${esc(STEPS[i].t)}</button>`).join('');
+  renderTabs(); if (curPage !== 'all') $('stepOut') && ($('stepOut').innerHTML = stepResultHtml(curPage));
   $('result').innerHTML = `<p class="note">${esc(report.date)}・${esc(report.model || '')}・資料：${esc(report.storeName)}${report.strict ? '・嚴格模式' : ''}</p>` +
     (done.length ? done.map(i => {
       const s = report.steps[i];
       const warn = !(s.used || []).length ? '<div class="warn">這個步驟沒有任何參考資料，請到「資料庫」確認有資料標記為此步驟或共用。</div>' : '';
-      return `<article id="step-${i}" style="margin-bottom:28px"><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-rerun="${i}" style="min-height:36px">重跑此步驟</button></div>${warn}<div class="md">${md(s.text)}</div>${usedHtml(s)}</article>`;
+      return `<article id="step-${i}" style="margin-bottom:28px"><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-rerun="${i}" style="min-height:36px">前往此步驟頁（修改提示詞／重跑）</button></div>${warn}<div class="md">${md(s.text)}</div>${usedHtml(s)}</article>`;
     }).join('') : '<p class="empty">尚無結果。</p>');
 }
-$('stepNav').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) $('step-' + b.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }) });
-$('result').addEventListener('click', e => { const b = e.target.closest('[data-rerun]'); if (b) run([+b.dataset.rerun], true) });
+$('result').addEventListener('click', e => { const b = e.target.closest('[data-rerun]'); if (b) showPage(+b.dataset.rerun) });
+/* ---------- 步驟分頁 ---------- */
+let curPage = 'all';
+function renderTabs(){
+  $('stepTabs').innerHTML = `<button type="button" role="tab" data-page="all" aria-selected="${curPage === 'all'}">總覽</button>` +
+    STEPS.map((s, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${curPage === i}">${i + 1}. ${esc(s.t)}${report?.steps[i] ? ' ✓' : ''}</button>`).join('');
+}
+function showPage(p){
+  curPage = p; renderTabs();
+  $('page-all').hidden = p !== 'all'; $('page-step').hidden = p === 'all';
+  if (p !== 'all') renderStepPage(p);
+}
+$('stepTabs').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) showPage(b.dataset.page === 'all' ? 'all' : +b.dataset.page) });
+
+function stepResultHtml(i){
+  const s = report?.steps[i];
+  if (!s) return '<p class="empty">這個步驟還沒有結果。</p>';
+  const warn = !(s.used || []).length ? '<div class="warn">這個步驟沒有任何參考資料，請到「資料庫」確認有資料標記為此步驟或共用。</div>' : '';
+  return `${warn}<div class="md">${md(s.text)}</div>${usedHtml(s)}`;
+}
+function renderStepPage(i){
+  const k = 'step' + i;
+  $('page-step').innerHTML = `<h3 style="margin-top:0">步驟 ${i + 1}：${esc(STEPS[i].t)} <small style="font-weight:400;color:var(--mute)">${esc(STEPS[i].f)}</small></h3>
+  <details ${report?.steps[i] ? '' : 'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">提示詞${isCustom(k) ? '（已修改）' : '（預設）'}</summary>
+    <textarea id="pEdit" aria-label="步驟 ${i + 1} 提示詞" style="margin-top:8px"></textarea>
+    <p class="note">可用變數：{company} 分析企業、{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{focus} 分析重點。參考資料、分析設定與前面步驟的結果會自動附在提示詞前面。</p>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="ghost" id="pSave">儲存提示詞</button>
+      <button type="button" class="ghost" id="pReset">還原預設</button>
+      <button type="button" class="ghost" id="pGh">儲存提示詞到 GitHub</button>
+    </div>
+    <div class="status" id="pStatus"></div>
+  </details>
+  <div class="row" style="margin-bottom:12px"><button type="button" id="pRun">${report?.steps[i] ? '重新執行此步驟' : '執行此步驟'}</button></div>
+  <div id="stepOut">${stepResultHtml(i)}</div>`;
+  $('pEdit').value = getPrompt(k);
+  $('pSave').addEventListener('click', () => { setPrompt(k, $('pEdit').value); renderStepPage(i); setStatus($('pStatus'), '已儲存（這台電腦）。要讓其他人也用這個版本，請按「儲存提示詞到 GitHub」。', 'ok') });
+  $('pReset').addEventListener('click', () => {
+    if ($('pReset').dataset.confirm !== '1') { $('pReset').dataset.confirm = '1'; $('pReset').textContent = '確認還原預設'; return }
+    delete PROMPTS.local[k]; delete PROMPTS.site[k]; ls.set('gm_prompts', JSON.stringify(PROMPTS.local));
+    renderStepPage(i); setStatus($('pStatus'), '已還原為預設提示詞。按「儲存提示詞到 GitHub」可同步到網站。', 'ok');
+  });
+  $('pGh').addEventListener('click', async () => {
+    setPrompt(k, $('pEdit').value);
+    if (!gh.repo() || !gh.token()) return setStatus($('pStatus'), '請先到「API 設定」填寫 GitHub repo 與權杖。', 'err');
+    const all = {};
+    for (const key of ['sysStrict', 'sysLoose', ...STEPS.map((_, n) => 'step' + n)]) if (isCustom(key)) all[key] = getPrompt(key);
+    setStatus($('pStatus'), '儲存到 GitHub 中…');
+    try {
+      await ghPut('data/prompts.json', toB64(new TextEncoder().encode(JSON.stringify(all, null, 2) + '\n')), '更新分析提示詞 prompts.json');
+      PROMPTS.site = { ...all };
+      renderStepPage(i); setStatus($('pStatus'), '已儲存到 GitHub（所有步驟的提示詞與共通規則），網站約 1–2 分鐘後更新。', 'ok');
+    } catch (e) { setStatus($('pStatus'), e.message, 'err') }
+  });
+  $('pRun').addEventListener('click', () => { setPrompt(k, $('pEdit').value); run([i], true) });
+}
+
 
 function fullText(){
   if (!report) return '';
@@ -672,7 +753,7 @@ function fillHistory(){
 }
 $('history').addEventListener('change', e => {
   const h = history().find(x => x.id === e.target.value); if (!h) return;
-  report = h; render();
+  report = h; render(); if (curPage !== 'all') renderStepPage(curPage);
   for (const [k, v] of Object.entries(h.input)) { const el = $('form').elements[k]; if (el) el.value = v }
 });
 
@@ -684,8 +765,8 @@ async function run(idx, reuse){
   const strict = $('f_strict').checked, chain = $('f_chain').checked;
   if (!reuse || !report) report = { id: String(Date.now()), date: new Date().toLocaleString('zh-TW', { hour12: false }), input: d, strict, storeName: DATA.src, steps: {} };
   report.input = d; report.strict = strict;
-  const sys = strict ? SYS_STRICT : SYS_LOOSE;
-  stopFlag = false; $('genBtn').disabled = true; $('stopBtn').hidden = false;
+  const sys = getPrompt(strict ? 'sysStrict' : 'sysLoose');
+  stopFlag = false; $('genBtn').disabled = true; $('stopBtn').hidden = false; if ($('pRun')) $('pRun').disabled = true;
   let ok = 0;
   for (let n = 0; n < idx.length; n++) {
     if (stopFlag) break;
@@ -698,15 +779,16 @@ async function run(idx, reuse){
       const r = await callGemini(sys, buildStepPrompt(i, d, prev, ctx));
       r.used = ctx.map(f => ({ file: f.file, partial: f.partial }));
       report.steps[i] = r; report.model = r.model; ok++;
-      render(); saveReport(); $('step-' + i)?.scrollIntoView({ behavior: 'smooth' });
+      render(); saveReport(); if (curPage === 'all') $('step-' + i)?.scrollIntoView({ behavior: 'smooth' }); else if (curPage === i && !$('pRun')) renderStepPage(i);
     } catch (err) {
       setStatus($('genStatus'), `步驟 ${i + 1} 失敗：${err.message}\n已完成的步驟已保留，可修正後只重跑失敗的步驟。`, 'err');
-      $('genBtn').disabled = false; $('stopBtn').hidden = true; return;
+      $('genBtn').disabled = false; $('stopBtn').hidden = true; if ($('pRun')) $('pRun').disabled = false; return;
     }
   }
   $('genProg').style.width = '100%';
   setStatus($('genStatus'), stopFlag ? `已停止，完成 ${ok} 個步驟。` : `完成 ${ok} 個步驟。`, 'ok');
   $('genBtn').disabled = false; $('stopBtn').hidden = true;
+  if (curPage !== 'all') renderStepPage(curPage);
 }
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -732,7 +814,7 @@ function showTab(t){
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
 
-loadSettings(); loadGhSettings(); fillHistory(); loadSiteData();
+loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSiteData(); loadSitePrompts();
 if (!cfg.key()) showTab('set');
 }
 </script>
