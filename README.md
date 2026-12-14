@@ -12,7 +12,7 @@ data/資料放置說明.md   資料格式與命名規則
 ```
 
 ## 使用方式
-1. 把整理好的資料放進 `data/`，並更新 `data/manifest.json`（寫法見 `data/資料放置說明.md`；也可在網頁「資料庫」分頁選擇資料夾，自動產生內容後複製）。
+1. 資料可以直接在網頁上管理（見下方「在網頁上管理資料」），也可以手動把檔案放進 `data/` 並更新 `data/manifest.json`（寫法見 `data/資料放置說明.md`）。
 2. 發布或在本機啟動（見下方）。
 3. 開啟網頁 → **API 設定** 貼上 Gemini API Key（https://aistudio.google.com/apikey）→ 儲存。
 4. **資料庫** 分頁確認資料都有讀到、步驟對應正確。
@@ -25,6 +25,14 @@ data/資料放置說明.md   資料格式與命名規則
 4. 之後要更新資料，只要在 repo 的 `data/` 新增或修改檔案、更新 manifest.json 即可。
 
 **注意：公開 repo 和 GitHub Pages 上的資料任何人都能下載。** 付費年報、內部資料請確認可以公開。
+
+## 在網頁上管理資料
+1. 建立 GitHub 權杖：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 只選這個 repo，Permissions 的 **Contents** 設為 **Read and write**。
+2. 網頁「API 設定」→ GitHub 設定：填 repo（例：myname/popmart-ai，放在 GitHub Pages 上會自動帶入）、分支、權杖 → 儲存 → 測試權限。
+3. 「資料庫」分頁：新增檔案、勾選每份資料用在哪些步驟、移除不要的資料。
+4. 按「儲存到 GitHub」，網頁會上傳檔案並更新 manifest.json，GitHub Pages 約 1–2 分鐘後更新。
+
+權杖只存在你這台電腦的瀏覽器，只有要改資料的人需要設定；只使用分析功能的人不需要權杖。
 
 ## 本機測試
 直接雙擊 `index.html` 時，瀏覽器不允許網頁自動讀取 data 資料夾，有兩種方式：

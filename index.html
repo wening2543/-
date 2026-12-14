@@ -59,7 +59,7 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 .cites details{margin:6px 0}
 .cites summary{cursor:pointer;font-weight:600}
 .cites pre{white-space:pre-wrap;font:13px/1.5 inherit;background:light-dark(#fde9e3,#33251f);padding:8px;border-radius:6px;max-height:200px;overflow:auto}
-#dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+#dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}#dataTbl th:nth-child(n+3),#dataTbl td:nth-child(n+3){white-space:nowrap}
 .warn{border-left:4px solid var(--claret);padding:8px 12px;background:light-dark(#fde9e3,#33251f);margin:10px 0;font-size:14px}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
@@ -136,13 +136,22 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     <div class="status" id="dataStatus"></div>
   </div>
   <div class="card">
-    <h2>資料清單</h2>
-    <p class="note">「用於步驟」決定這份資料會送到哪幾個分析步驟。共用＝七個步驟都會用到。</p>
-    <div class="scroll"><table class="stack" id="dataTbl" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
-    <h3>產生 manifest.json</h3>
-    <p class="note">依檔名自動判斷步驟：檔名開頭寫「步驟1-3_」代表步驟 1 到 3、「步驟2,4_」代表步驟 2 和 4、「共用_」或沒寫代表全部步驟。把下面內容存成 <code>data/manifest.json</code> 即可。</p>
-    <div class="row"><button type="button" class="ghost" id="copyManifest">複製 manifest.json</button></div>
+    <h2>管理資料</h2>
+    <p class="note">勾選每份資料要用在哪些分析步驟；勾「共用」代表七個步驟都用。改完按「儲存到 GitHub」就會永久更新網站資料。</p>
+    <div class="scroll"><table id="dataTbl" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+    <h3>新增資料</h3>
+    <p class="note">支援 .txt、.md、.csv、.tsv、.json。新增後在上表勾選要用在哪些步驟。</p>
+    <input type="file" id="addFiles" multiple accept=".txt,.md,.csv,.tsv,.json">
+    <div class="row" style="margin-top:14px">
+      <button type="button" id="saveGh">儲存到 GitHub</button>
+      <span class="note" id="dirtyNote" style="margin:0"></span>
+    </div>
+    <div class="status" id="ghStatus"></div>
+    <p class="note">儲存後 GitHub Pages 約 1–2 分鐘更新，其他人重新整理網頁就會看到新資料。尚未儲存的修改在這台電腦上會立即生效，可以先跑分析試試。</p>
+    <details style="margin-top:12px"><summary>進階：手動複製 manifest.json</summary>
+    <div class="row" style="margin-top:8px"><button type="button" class="ghost" id="copyManifest">複製 manifest.json</button></div>
     <textarea id="manifestOut" readonly style="min-height:160px;font:13px/1.4 monospace;margin-top:8px"></textarea>
+    </details>
   </div>
 </div>
 </section>
@@ -177,6 +186,20 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     <button type="button" class="danger" id="clearKey">清除 Key</button>
   </div>
   <div class="status" id="setStatus"></div>
+  <h2 style="margin-top:28px">GitHub 設定 <small style="font-size:14px;font-weight:400">（在網頁上管理資料時才需要）</small></h2>
+  <div class="two">
+    <div><label for="ghRepo">Repo（帳號/名稱）</label><input id="ghRepo" placeholder="例：myname/popmart-ai" spellcheck="false"></div>
+    <div><label for="ghBranch">分支</label><input id="ghBranch" value="main" spellcheck="false"></div>
+  </div>
+  <label for="ghToken">GitHub 權杖 <small>（Fine-grained token，只給這個 repo 的 Contents 讀寫權限）</small></label>
+  <div class="row"><input id="ghToken" type="password" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="toggleGh">顯示</button></div>
+  <div class="row" style="margin-top:16px">
+    <button type="button" id="saveGhSet">儲存 GitHub 設定</button>
+    <button type="button" class="ghost" id="testGh">測試權限</button>
+    <button type="button" class="danger" id="clearGh">清除權杖</button>
+  </div>
+  <div class="status" id="ghSetStatus"></div>
+  <p class="note">權杖和 API Key 一樣只存在這台電腦的瀏覽器。建立方式：GitHub → Settings → Developer settings → Fine-grained tokens → 選這個 repo → Repository permissions 的 Contents 設為 Read and write。</p>
   <p class="note">API Key 只存在你的瀏覽器裡，直接送到 Google（generativelanguage.googleapis.com），程式碼中沒有寫死任何 Key。換 Key 時在這裡貼上新的再按「儲存設定」即可。</p>
 </div>
 </section>
@@ -293,7 +316,7 @@ function stepsFromName(name){
   return out.size ? [...out].sort() : 'all';
 }
 const titleOf = name => name.split('/').pop().replace(/^(?:共用|全部|all|(?:步驟|step)?\s*\d[\d、,，\-－~～]*)[_\-－\s]/i, '').replace(/\.[^.]+$/, '');
-const normSteps = s => (s === 'all' || s === '共用' || !s || (Array.isArray(s) && !s.length)) ? 'all' : (Array.isArray(s) ? s.map(Number) : [Number(s)]);
+const normSteps = s => (s === 'all' || s === '共用' || !s) ? 'all' : (Array.isArray(s) && !s.length) ? [] : (Array.isArray(s) ? s.map(Number) : [Number(s)]);
 const stepLabel = s => s === 'all' ? '共用' : s.join('、');
 
 async function loadSiteData(){
@@ -345,13 +368,9 @@ $('pickFiles').addEventListener('change', e => loadPicked(e.target.files));
 $('reloadData').addEventListener('click', loadSiteData);
 
 function afterLoad(msg, kind){
-  const total = DATA.files.reduce((a, f) => a + f.text.length, 0);
-  $('dataSrc').textContent = DATA.files.length ? `資料來源：${DATA.src}，共 ${DATA.files.length} 份、約 ${total.toLocaleString()} 字。` : '目前沒有載入任何資料。';
+  DATA.removed = []; DATA.dirty = false;
   setStatus($('dataStatus'), msg || (DATA.files.length ? '已載入 ' + DATA.files.length + ' 份資料。' : ''), kind);
-  $('dataTbl').innerHTML = '<thead><tr><th>檔案</th><th>用於步驟</th><th>字數</th></tr></thead><tbody>' +
-    (DATA.files.length ? DATA.files.map(f => `<tr><td>${esc(f.file)}</td><td>${esc(stepLabel(f.steps))}</td><td>${f.text.length.toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="3">尚無資料</td></tr>') + '</tbody>';
-  $('manifestOut').value = JSON.stringify({ files: DATA.files.map(f => ({ file: f.file, title: f.title, steps: f.steps })) }, null, 2);
-  showStoreHint();
+  renderTable();
 }
 function showStoreHint(){
   const n = DATA.files.length;
@@ -360,6 +379,128 @@ function showStoreHint(){
 $('copyManifest').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('manifestOut').value); setStatus($('dataStatus'), '已複製 manifest.json 內容。', 'ok') } catch (e) { $('manifestOut').select() }
 });
+
+/* ---------- 在網頁上管理資料並寫回 GitHub ---------- */
+DATA.removed = []; DATA.dirty = false;
+function markDirty(){ DATA.dirty = true; renderTable() }
+function renderTable(){
+  const total = DATA.files.reduce((a, f) => a + f.text.length, 0);
+  $('dataSrc').textContent = DATA.files.length ? `資料來源：${DATA.src}，共 ${DATA.files.length} 份、約 ${total.toLocaleString()} 字。` : '目前沒有載入任何資料。';
+  const cb = (fi, v, on) => `<label style="display:inline-flex;align-items:center;gap:3px;margin:0 8px 0 0;font-weight:400;font-size:14px"><input type="checkbox" data-fi="${fi}" data-st="${v}" ${on ? 'checked' : ''} style="width:18px;height:18px">${v === 'all' ? '共用' : v}</label>`;
+  $('dataTbl').innerHTML = '<thead><tr><th>檔案</th><th>用於步驟</th><th>字數</th><th></th></tr></thead><tbody>' +
+    (DATA.files.length ? DATA.files.map((f, fi) => `<tr><td>${esc(f.file)}${f.isNew ? ' <small style="color:var(--claret)">（新增，未儲存）</small>' : ''}</td><td>${cb(fi, 'all', f.steps === 'all')}${[1,2,3,4,5,6,7].map(n => cb(fi, n, f.steps !== 'all' && f.steps.includes(n))).join('')}${f.steps !== 'all' && !f.steps.length ? '<br><small style="color:var(--claret)">未勾選步驟，分析時不會使用</small>' : ''}</td><td>${f.text.length.toLocaleString()}</td><td><button type="button" class="ghost" data-rm="${fi}" style="min-height:36px;padding:0 10px;font-size:14px">移除</button></td></tr>`).join('') : '<tr><td colspan="4">尚無資料</td></tr>') + '</tbody>';
+  $('manifestOut').value = manifestText();
+  $('dirtyNote').textContent = DATA.dirty ? '有尚未儲存到 GitHub 的修改' : '';
+  $('dirtyNote').style.color = 'var(--claret)';
+  showStoreHint();
+}
+const manifestText = () => JSON.stringify({ files: DATA.files.map(f => ({ file: f.file, title: f.title, steps: f.steps })) }, null, 2) + '\n';
+
+$('dataTbl').addEventListener('change', e => {
+  const c = e.target.closest('[data-st]'); if (!c) return;
+  const f = DATA.files[+c.dataset.fi], v = c.dataset.st;
+  if (v === 'all') f.steps = c.checked ? 'all' : [];
+  else {
+    const n = +v, cur = f.steps === 'all' ? [] : f.steps.filter(x => x !== n);
+    if (c.checked) cur.push(n);
+    f.steps = cur.sort((a, b) => a - b);
+  }
+  markDirty();
+});
+$('dataTbl').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = '確認移除'; return }
+  const [f] = DATA.files.splice(+b.dataset.rm, 1);
+  if (!f.isNew) DATA.removed.push(f.file);
+  markDirty();
+});
+const toB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s) };
+$('addFiles').addEventListener('change', async e => {
+  const skipped = [];
+  for (const f of e.target.files) {
+    if (!TEXT_EXT.test(f.name)) { skipped.push(f.name); continue }
+    const name = f.name.normalize('NFC').replace(/[\\/:*?"<>|]/g, '_');
+    const buf = await f.arrayBuffer();
+    const entry = { file: name, title: titleOf(name), steps: stepsFromName(name), text: new TextDecoder().decode(buf), isNew: true, raw: toB64(buf) };
+    const at = DATA.files.findIndex(x => x.file === name);
+    if (at >= 0) DATA.files[at] = entry; else DATA.files.push(entry);
+    DATA.removed = DATA.removed.filter(x => x !== name);
+  }
+  e.target.value = '';
+  if (!DATA.src) DATA.src = '網站 data/ 資料夾';
+  markDirty();
+  setStatus($('ghStatus'), skipped.length ? '略過不支援的格式（請轉成 .txt 或 .csv）：' + skipped.join('、') : '已加入，請勾選步驟後按「儲存到 GitHub」。', skipped.length ? 'err' : 'ok');
+});
+
+/* GitHub 設定 */
+const gh = {
+  repo(){ const r = ls.get('gh_repo'); if (r) return r; const h = location.hostname; return h.endsWith('.github.io') ? h.split('.')[0] + '/' + (location.pathname.split('/')[1] || h) : '' },
+  branch(){ return ls.get('gh_branch') || 'main' },
+  token(){ return ss.get('gh_token') || ls.get('gh_token') || '' }
+};
+function loadGhSettings(){ $('ghRepo').value = gh.repo(); $('ghBranch').value = gh.branch(); $('ghToken').value = gh.token() }
+$('toggleGh').addEventListener('click', () => { const k = $('ghToken'); k.type = k.type === 'password' ? 'text' : 'password'; $('toggleGh').textContent = k.type === 'password' ? '顯示' : '隱藏' });
+$('saveGhSet').addEventListener('click', () => {
+  ls.set('gh_repo', $('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/$/g, ''));
+  ls.set('gh_branch', $('ghBranch').value.trim() || 'main');
+  const t = $('ghToken').value.trim(); ls.del('gh_token'); if (t) ls.set('gh_token', t);
+  loadGhSettings(); setStatus($('ghSetStatus'), '已儲存 GitHub 設定。', 'ok');
+});
+$('clearGh').addEventListener('click', () => { ls.del('gh_token'); ss.del('gh_token'); $('ghToken').value = ''; setStatus($('ghSetStatus'), '已清除權杖。', 'ok') });
+async function ghApi(method, path, body, tokenOverride){
+  const token = tokenOverride || gh.token();
+  if (!token) throw new Error('尚未設定 GitHub 權杖，請到「API 設定」填寫。');
+  const r = await fetch('https://api.github.com' + path, { method, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = j.message || r.statusText;
+    const e = new Error(r.status === 401 ? 'GitHub 權杖無效或已過期。' : r.status === 403 ? '權杖沒有寫入權限（Contents 需設為 Read and write）：' + m : r.status === 404 ? '找不到 repo 或檔案（請確認 repo 名稱與權杖可存取的 repo）：' + m : m);
+    e.status = r.status; throw e;
+  }
+  return j;
+}
+$('testGh').addEventListener('click', async () => {
+  try {
+    const repo = $('ghRepo').value.trim() || gh.repo();
+    const j = await ghApi('GET', '/repos/' + repo, null, $('ghToken').value.trim());
+    setStatus($('ghSetStatus'), j.permissions?.push ? `可以寫入 ${j.full_name}（預設分支 ${j.default_branch}）。` : `可以讀取 ${j.full_name}，但沒有寫入權限。`, j.permissions?.push ? 'ok' : 'err');
+  } catch (e) { setStatus($('ghSetStatus'), e.message, 'err') }
+});
+const ghPath = p => p.split('/').map(encodeURIComponent).join('/');
+async function ghSha(path){
+  try { return (await ghApi('GET', `/repos/${gh.repo()}/contents/${ghPath(path)}?ref=${encodeURIComponent(gh.branch())}`)).sha } catch (e) { if (e.status === 404) return null; throw e }
+}
+async function ghPut(path, b64, msg){
+  const sha = await ghSha(path);
+  await ghApi('PUT', `/repos/${gh.repo()}/contents/${ghPath(path)}`, { message: msg, content: b64, branch: gh.branch(), ...(sha ? { sha } : {}) });
+}
+async function ghDel(path, msg){
+  const sha = await ghSha(path); if (!sha) return;
+  await ghApi('DELETE', `/repos/${gh.repo()}/contents/${ghPath(path)}`, { message: msg, sha, branch: gh.branch() });
+}
+$('saveGh').addEventListener('click', async () => {
+  if (!gh.repo() || !gh.token()) return setStatus($('ghStatus'), '請先到「API 設定」填寫 GitHub repo 與權杖。', 'err');
+  const b = $('saveGh'); b.disabled = true;
+  const log = [];
+  try {
+    for (const f of DATA.files.filter(x => x.isNew)) {
+      setStatus($('ghStatus'), log.concat('上傳 ' + f.file + '…').join('\n'));
+      await ghPut('data/' + f.file, f.raw, '新增資料：' + f.file);
+      f.isNew = false; delete f.raw; log.push('✓ 上傳 ' + f.file);
+    }
+    for (const p of [...DATA.removed]) {
+      setStatus($('ghStatus'), log.concat('刪除 ' + p + '…').join('\n'));
+      await ghDel('data/' + p, '移除資料：' + p);
+      DATA.removed = DATA.removed.filter(x => x !== p); log.push('✓ 刪除 ' + p);
+    }
+    await ghPut('data/manifest.json', toB64(new TextEncoder().encode(manifestText())), '更新資料清單 manifest.json');
+    log.push('✓ 更新 manifest.json');
+    DATA.dirty = false; renderTable();
+    setStatus($('ghStatus'), log.join('\n') + '\n已儲存到 GitHub，網站約 1–2 分鐘後更新。', 'ok');
+  } catch (e) { renderTable(); setStatus($('ghStatus'), log.concat('✗ ' + e.message, '已完成的部分已保留，可修正後再按一次儲存。').join('\n'), 'err') }
+  b.disabled = false;
+});
+window.addEventListener('beforeunload', e => { if (DATA.dirty) { e.preventDefault(); e.returnValue = '' } });
 
 /* 依步驟挑選資料；超過上限時切段、依關鍵字挑最相關的段落 */
 function contextFor(i, d){
@@ -591,7 +732,7 @@ function showTab(t){
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
 
-loadSettings(); fillHistory(); loadSiteData();
+loadSettings(); loadGhSettings(); fillHistory(); loadSiteData();
 if (!cfg.key()) showTab('set');
 }
 </script>
