@@ -15,7 +15,7 @@ data/資料放置說明.md   資料格式與命名規則
 ## 使用方式
 1. 資料可以直接在網頁上管理（見下方「在網頁上管理資料」），也可以手動把檔案放進 `data/` 並更新 `data/manifest.json`（寫法見 `data/資料放置說明.md`）。
 2. 發布或在本機啟動（見下方）。
-3. 開啟網頁 → **API 設定** 貼上 Gemini API Key（https://aistudio.google.com/apikey） → 儲存。
+3. 開啟網頁 → **API 設定** 貼上 Gemini API Key（ https://aistudio.google.com/apikey ） → 儲存。
 4. **資料庫** 分頁確認資料都有讀到、步驟對應正確。
 5. **分析設定** 分頁填好設定、勾選步驟後按「開始分析」，會自動跳到 **分析報告** 分頁看結果。
 
