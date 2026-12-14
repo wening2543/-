@@ -59,6 +59,7 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 .cites details{margin:6px 0}
 .cites summary{cursor:pointer;font-weight:600}
 .cites pre{white-space:pre-wrap;font:13px/1.5 inherit;background:light-dark(#fde9e3,#33251f);padding:8px;border-radius:6px;max-height:200px;overflow:auto}
+#dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .warn{border-left:4px solid var(--claret);padding:8px 12px;background:light-dark(#fde9e3,#33251f);margin:10px 0;font-size:14px}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
@@ -68,10 +69,10 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 <body>
 <header><div class="in">
   <h1>泡泡瑪特 AI 策略分析</h1>
-  <p>七步驟企業策略分析：由 Gemini 只參考你指定的檔案庫，逐步完成從財報到長期策略的完整報告。</p>
+  <p>七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，逐步完成從財報到長期策略的完整報告。</p>
   <nav role="tablist">
     <button role="tab" data-tab="gen" aria-selected="true">策略分析</button>
-    <button role="tab" data-tab="lib" aria-selected="false">檔案庫</button>
+    <button role="tab" data-tab="lib" aria-selected="false">資料庫</button>
     <button role="tab" data-tab="set" aria-selected="false">API 設定</button>
   </nav>
 </div></header>
@@ -94,7 +95,7 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     <h3>分析步驟</h3>
     <div id="stepChecks"></div>
     <label><input type="checkbox" id="f_chain" checked style="width:auto;margin-right:6px">把前面步驟的結果帶入後面步驟（建議開啟）</label>
-    <label><input type="checkbox" id="f_strict" checked style="width:auto;margin-right:6px">只能根據檔案庫內容回答（嚴格模式）</label>
+    <label><input type="checkbox" id="f_strict" checked style="width:auto;margin-right:6px">只能根據資料庫內容回答（嚴格模式）</label>
     <p class="note" id="storeHint"></p>
     <div class="row" style="margin-top:14px">
       <button type="submit" id="genBtn">執行勾選的步驟</button>
@@ -118,30 +119,30 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
   </div>
 </div>
 </section>
-<!-- 檔案庫 -->
+<!-- 資料庫 -->
 <section id="tab-lib" hidden>
 <div class="grid">
   <div class="card">
-    <h2>檔案庫（File Search Store）</h2>
-    <p class="note">AI 只會從「使用中」的檔案庫找資料。檔案存放在你的 Google Gemini 帳號內，不會上傳到其他地方。</p>
-    <label for="newStore">建立新檔案庫</label>
-    <div class="row"><input id="newStore" placeholder="例：IBSM 行銷參考資料"><button type="button" id="createStore">建立</button></div>
-    <h3>我的檔案庫</h3>
-    <div class="row"><button type="button" class="ghost" id="refreshStores">重新整理</button></div>
-    <ul class="list" id="stores"></ul>
-    <div class="status" id="storeStatus"></div>
+    <h2>網站資料庫</h2>
+    <p class="note">分析時只會使用這裡的資料。資料放在網站的 <code>data/</code> 資料夾，由 <code>data/manifest.json</code> 列出，跟 API Key 無關，換 Key 資料也不會變。</p>
+    <p id="dataSrc" class="note"></p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="reloadData">重新讀取網站資料</button>
+    </div>
+    <h3>本機測試：選擇 data 資料夾</h3>
+    <p class="note">直接雙擊 index.html 開啟時，瀏覽器不允許網頁讀取旁邊的檔案。這時可以在這裡選擇 data 資料夾（或多個檔案），資料只在這次開啟期間使用。</p>
+    <label for="pickDir">選擇整個 data 資料夾</label><input type="file" id="pickDir" webkitdirectory multiple>
+    <label for="pickFiles">或選擇多個檔案</label><input type="file" id="pickFiles" multiple accept=".txt,.md,.csv,.tsv,.json">
+    <div class="status" id="dataStatus"></div>
   </div>
   <div class="card">
-    <h2>檔案</h2>
-    <p class="note" id="activeName">尚未選擇檔案庫。</p>
-    <label for="files">上傳檔案 <small>（PDF、Word、Excel、PowerPoint、TXT、Markdown、CSV、HTML、JSON；單檔 100 MB 內）</small></label>
-    <input type="file" id="files" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.html,.htm,.json,.xml,.odt,.ods,.odp">
-    <div class="row" style="margin-top:10px"><button type="button" id="uploadBtn">上傳到檔案庫</button></div>
-    <div class="prog"><i id="upProg"></i></div>
-    <div class="status" id="upStatus"></div>
-    <h3>已在檔案庫的文件</h3>
-    <div class="row"><button type="button" class="ghost" id="refreshDocs">重新整理</button></div>
-    <ul class="list" id="docs"></ul>
+    <h2>資料清單</h2>
+    <p class="note">「用於步驟」決定這份資料會送到哪幾個分析步驟。共用＝七個步驟都會用到。</p>
+    <div class="scroll"><table class="stack" id="dataTbl" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+    <h3>產生 manifest.json</h3>
+    <p class="note">依檔名自動判斷步驟：檔名開頭寫「步驟1-3_」代表步驟 1 到 3、「步驟2,4_」代表步驟 2 和 4、「共用_」或沒寫代表全部步驟。把下面內容存成 <code>data/manifest.json</code> 即可。</p>
+    <div class="row"><button type="button" class="ghost" id="copyManifest">複製 manifest.json</button></div>
+    <textarea id="manifestOut" readonly style="min-height:160px;font:13px/1.4 monospace;margin-top:8px"></textarea>
   </div>
 </div>
 </section>
@@ -168,6 +169,8 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
   <input id="customModel" placeholder="輸入模型代碼，例如 gemini-3.1-pro-preview" hidden style="margin-top:8px">
   <label for="temp">創意程度（temperature）：<span id="tempVal">0.7</span></label>
   <input id="temp" type="range" min="0" max="1.5" step="0.1" value="0.7" style="padding:0">
+  <label for="budget">每個步驟最多送出的資料字數 <small>（超過時只挑最相關的段落；免費額度建議 15 萬字以內）</small></label>
+  <input id="budget" type="number" min="5000" step="10000" value="150000">
   <div class="row" style="margin-top:16px">
     <button type="button" id="saveSet">儲存設定</button>
     <button type="button" class="ghost" id="testKey">測試連線</button>
@@ -200,8 +203,7 @@ const cfg = {
   key(){ return ss.get('gm_key') || ls.get('gm_key') || '' },
   model(){ const m = ls.get('gm_model') || 'gemini-3.8-flash'; return m === 'custom' ? (ls.get('gm_custom') || 'gemini-3.8-flash') : m },
   temp(){ return parseFloat(ls.get('gm_temp') || '0.7') },
-  store(){ return ls.get('gm_store') || '' },
-  storeName(){ return ls.get('gm_store_name') || '' }
+  budget(){ return parseInt(ls.get('gm_budget') || '150000', 10) }
 };
 function setStatus(el, msg, kind){ el.textContent = msg || ''; el.className = 'status' + (kind ? ' ' + kind : '') }
 function refreshBanner(){ $('needKey').hidden = !!cfg.key() }
@@ -212,7 +214,7 @@ function loadSettings(){
   $('model').value = ls.get('gm_model') || 'gemini-3.8-flash';
   $('customModel').value = ls.get('gm_custom') || '';
   $('customModel').hidden = $('model').value !== 'custom';
-  $('temp').value = cfg.temp(); $('tempVal').textContent = cfg.temp();
+  $('temp').value = cfg.temp(); $('tempVal').textContent = cfg.temp(); $('budget').value = cfg.budget();
   refreshBanner(); showStoreHint();
 }
 $('model').addEventListener('change', () => { $('customModel').hidden = $('model').value !== 'custom' });
@@ -227,7 +229,7 @@ $('saveSet').addEventListener('click', () => {
   if (key) ($('keyStore').value === 'session' ? ss : ls).set('gm_key', key);
   ls.set('gm_model', $('model').value);
   ls.set('gm_custom', $('customModel').value.trim());
-  ls.set('gm_temp', $('temp').value);
+  ls.set('gm_temp', $('temp').value); ls.set('gm_budget', String(Math.max(5000, parseInt($('budget').value, 10) || 150000)));
   refreshBanner();
   setStatus($('setStatus'), key ? '已儲存。目前模型：' + cfg.model() : '已儲存設定，但尚未填 API Key。', key ? 'ok' : 'err');
 });
@@ -270,155 +272,164 @@ function friendly(status, m){
   if (/API key not valid|API_KEY_INVALID/i.test(m)) return 'API Key 無效，請到「API 設定」重新輸入。';
   if (status === 429) return '超過使用額度或請求太頻繁，請稍後再試。(' + m + ')';
   if (status === 403) return '權限不足：' + m;
-  if (status === 404) return '找不到資源（模型名稱或檔案庫可能不存在）：' + m;
+  if (status === 404) return '找不到資源（模型名稱可能有誤）：' + m;
   return m;
 }
 
-/* ---------- 檔案庫 ---------- */
-async function loadStores(){
-  const ul = $('stores'); ul.innerHTML = '<li>讀取中…</li>';
-  try {
-    const r = await api('GET', '/v1beta/fileSearchStores?pageSize=20');
-    const list = r.fileSearchStores || [];
-    if (!list.length) { ul.innerHTML = '<li>還沒有檔案庫，請先建立一個。</li>'; return }
-    ul.innerHTML = list.map(s => `<li class="${s.name === cfg.store() ? 'active' : ''}"><span>${esc(s.displayName || s.name)}<br><small>${esc(s.activeDocumentsCount || 0)} 份文件${s.pendingDocumentsCount ? '，' + esc(s.pendingDocumentsCount) + ' 份處理中' : ''}</small></span><span class="row">${s.name === cfg.store() ? '使用中' : `<button type="button" data-use="${esc(s.name)}" data-dn="${esc(s.displayName || s.name)}">設為使用中</button>`}<button type="button" class="danger" data-del="${esc(s.name)}" data-dn="${esc(s.displayName || s.name)}">刪除</button></span></li>`).join('');
-  } catch (e) { ul.innerHTML = ''; setStatus($('storeStatus'), e.message, 'err') }
+/* ---------- 網站資料庫（data/ 資料夾） ---------- */
+const DATA = { files: [], src: '' };   // files: {file,title,steps:'all'|[n],text}
+const TEXT_EXT = /\.(txt|md|csv|tsv|json)$/i;
+
+function stepsFromName(name){
+  const base = name.split('/').pop();
+  if (/^(共用|全部|all)[_\-－]/i.test(base)) return 'all';
+  const m = base.match(/^(?:步驟|step)?\s*([\d][\d、,，\-－~～]*)[_\-－\s]/i);
+  if (!m) return 'all';
+  const out = new Set();
+  for (const part of m[1].split(/[、,，]/)) {
+    const r = part.split(/[\-－~～]/).map(Number).filter(n => n >= 1 && n <= 7);
+    if (r.length === 2) for (let n = Math.min(...r); n <= Math.max(...r); n++) out.add(n); else if (r.length === 1) out.add(r[0]);
+  }
+  return out.size ? [...out].sort() : 'all';
 }
-function useStore(name, dn){
-  ls.set('gm_store', name); ls.set('gm_store_name', dn);
-  showStoreHint(); loadStores(); loadDocs();
+const titleOf = name => name.split('/').pop().replace(/^(?:共用|全部|all|(?:步驟|step)?\s*\d[\d、,，\-－~～]*)[_\-－\s]/i, '').replace(/\.[^.]+$/, '');
+const normSteps = s => (s === 'all' || s === '共用' || !s || (Array.isArray(s) && !s.length)) ? 'all' : (Array.isArray(s) ? s.map(Number) : [Number(s)]);
+const stepLabel = s => s === 'all' ? '共用' : s.join('、');
+
+async function loadSiteData(){
+  setStatus($('dataStatus'), '讀取網站資料中…');
+  try {
+    const r = await fetch('data/manifest.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('找不到 data/manifest.json（HTTP ' + r.status + '）');
+    const man = await r.json();
+    const list = Array.isArray(man) ? man : (man.files || []);
+    const files = [], bad = [];
+    await Promise.all(list.map(async (e, idx) => {
+      const ent = typeof e === 'string' ? { file: e } : e;
+      try {
+        const fr = await fetch('data/' + ent.file.split('/').map(encodeURIComponent).join('/'), { cache: 'no-cache' });
+        if (!fr.ok) throw new Error('HTTP ' + fr.status);
+        files[idx] = { file: ent.file, title: ent.title || titleOf(ent.file), steps: ent.steps !== undefined ? normSteps(ent.steps) : stepsFromName(ent.file), text: await fr.text() };
+      } catch (err) { bad.push(ent.file + '（' + err.message + '）') }
+    }));
+    DATA.files = files.filter(Boolean); DATA.src = '網站 data/ 資料夾';
+    afterLoad(bad.length ? '以下檔案讀取失敗：\n' + bad.join('\n') : '', bad.length ? 'err' : 'ok');
+  } catch (e) {
+    DATA.files = []; DATA.src = '';
+    afterLoad(location.protocol === 'file:' ? '目前是直接開啟檔案（file://），瀏覽器不允許自動讀取 data 資料夾。請在左側「本機測試」選擇 data 資料夾，或用 README 的方式啟動本機伺服器／發布到 GitHub Pages。' : '讀取網站資料失敗：' + e.message, 'err');
+  }
+}
+async function loadPicked(fileList){
+  const all = [...fileList];
+  const manFile = all.find(f => f.name === 'manifest.json');
+  let man = null;
+  if (manFile) { try { const j = JSON.parse(await manFile.text()); man = Array.isArray(j) ? j : j.files } catch (e) {} }
+  const rel = f => (f.webkitRelativePath || f.name).normalize('NFC').split('/').slice(f.webkitRelativePath ? 1 : 0).join('/');
+  const texts = all.filter(f => f !== manFile && TEXT_EXT.test(f.name));
+  const skipped = all.filter(f => f !== manFile && !TEXT_EXT.test(f.name) && !f.name.startsWith('.')).map(f => f.name);
+  DATA.files = [];
+  for (const f of texts) {
+    const p = rel(f);
+    const nm = f.name.normalize('NFC');
+    const ent = man ? man.map(e => typeof e === 'string' ? { file: e } : e).find(e => e.file.normalize('NFC') === p || e.file.normalize('NFC') === nm) : null;
+    if (man && !ent) continue;           // 有 manifest 時只用列在裡面的檔案
+    if (/readme/i.test(f.name) && !ent) continue;
+    try { DATA.files.push({ file: p, title: ent?.title || titleOf(p), steps: ent?.steps !== undefined ? normSteps(ent.steps) : stepsFromName(p), text: await f.text() }) }
+    catch (e) { skipped.push(f.name + '（無法讀取）') }
+  }
+  DATA.src = '本機選取的檔案（' + (man ? '依 manifest.json' : '依檔名判斷步驟') + '）';
+  afterLoad(skipped.length ? '略過不支援的格式（請轉成 .txt 或 .csv）：' + skipped.join('、') : '', skipped.length ? 'err' : 'ok');
+}
+$('pickDir').addEventListener('change', e => loadPicked(e.target.files));
+$('pickFiles').addEventListener('change', e => loadPicked(e.target.files));
+$('reloadData').addEventListener('click', loadSiteData);
+
+function afterLoad(msg, kind){
+  const total = DATA.files.reduce((a, f) => a + f.text.length, 0);
+  $('dataSrc').textContent = DATA.files.length ? `資料來源：${DATA.src}，共 ${DATA.files.length} 份、約 ${total.toLocaleString()} 字。` : '目前沒有載入任何資料。';
+  setStatus($('dataStatus'), msg || (DATA.files.length ? '已載入 ' + DATA.files.length + ' 份資料。' : ''), kind);
+  $('dataTbl').innerHTML = '<thead><tr><th>檔案</th><th>用於步驟</th><th>字數</th></tr></thead><tbody>' +
+    (DATA.files.length ? DATA.files.map(f => `<tr><td>${esc(f.file)}</td><td>${esc(stepLabel(f.steps))}</td><td>${f.text.length.toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="3">尚無資料</td></tr>') + '</tbody>';
+  $('manifestOut').value = JSON.stringify({ files: DATA.files.map(f => ({ file: f.file, title: f.title, steps: f.steps })) }, null, 2);
+  showStoreHint();
 }
 function showStoreHint(){
-  const n = cfg.storeName();
-  $('activeName').textContent = n ? '使用中的檔案庫：' + n : '尚未選擇檔案庫，請先在左邊建立或選擇。';
-  $('storeHint').textContent = n ? '參考檔案庫：' + n : '尚未選擇檔案庫，請到「檔案庫」分頁建立並上傳資料。';
+  const n = DATA.files.length;
+  $('storeHint').textContent = n ? `參考資料：${n} 份（${DATA.src}）` : '尚未載入參考資料，請到「資料庫」分頁確認。';
 }
-$('stores').addEventListener('click', async e => {
-  const u = e.target.closest('[data-use]'), d = e.target.closest('[data-del]');
-  if (u) useStore(u.dataset.use, u.dataset.dn);
-  if (d) {
-    if (d.dataset.confirm !== '1') { d.dataset.confirm = '1'; d.textContent = '再按一次確認刪除'; return }
-    try {
-      await api('DELETE', '/v1beta/' + d.dataset.del + '?force=true');
-      if (cfg.store() === d.dataset.del) { ls.del('gm_store'); ls.del('gm_store_name'); showStoreHint(); $('docs').innerHTML = '' }
-      setStatus($('storeStatus'), '已刪除「' + d.dataset.dn + '」', 'ok'); loadStores();
-    } catch (err) { setStatus($('storeStatus'), err.message, 'err') }
-  }
+$('copyManifest').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('manifestOut').value); setStatus($('dataStatus'), '已複製 manifest.json 內容。', 'ok') } catch (e) { $('manifestOut').select() }
 });
-$('createStore').addEventListener('click', async () => {
-  const n = $('newStore').value.trim() || '行銷參考資料';
-  const b = $('createStore'); b.disabled = true;
-  try {
-    const s = await api('POST', '/v1beta/fileSearchStores', { displayName: n });
-    $('newStore').value = ''; setStatus($('storeStatus'), '已建立「' + n + '」並設為使用中。', 'ok');
-    useStore(s.name, n);
-  } catch (e) { setStatus($('storeStatus'), e.message, 'err') }
-  b.disabled = false;
-});
-$('refreshStores').addEventListener('click', loadStores);
 
-async function loadDocs(){
-  const ul = $('docs');
-  if (!cfg.store()) { ul.innerHTML = ''; return }
-  ul.innerHTML = '<li>讀取中…</li>';
-  try {
-    const r = await api('GET', '/v1beta/' + cfg.store() + '/documents?pageSize=20');
-    const list = r.documents || [];
-    const st = { STATE_ACTIVE:'可使用', STATE_PENDING:'處理中', STATE_FAILED:'失敗' };
-    ul.innerHTML = list.length ? list.map(d => `<li><span>${esc(d.displayName || d.name)}<br><small>${esc(st[d.state] || d.state || '')}${d.sizeBytes ? '・' + (d.sizeBytes/1024/1024).toFixed(2) + ' MB' : ''}</small></span><button type="button" class="danger" data-doc="${esc(d.name)}">刪除</button></li>`).join('') : '<li>此檔案庫還沒有文件。</li>';
-  } catch (e) { ul.innerHTML = ''; setStatus($('upStatus'), e.message, 'err') }
-}
-$('docs').addEventListener('click', async e => {
-  const d = e.target.closest('[data-doc]'); if (!d) return;
-  if (d.dataset.confirm !== '1') { d.dataset.confirm = '1'; d.textContent = '確認刪除'; return }
-  try { await api('DELETE', '/v1beta/' + d.dataset.doc + '?force=true'); loadDocs() } catch (err) { setStatus($('upStatus'), err.message, 'err') }
-});
-$('refreshDocs').addEventListener('click', loadDocs);
-
-const MIME = { pdf:'application/pdf', txt:'text/plain', md:'text/markdown', csv:'text/csv', html:'text/html', htm:'text/html', json:'application/json', xml:'application/xml',
-  doc:'application/msword', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  xls:'application/vnd.ms-excel', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  ppt:'application/vnd.ms-powerpoint', pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  odt:'application/vnd.oasis.opendocument.text', ods:'application/vnd.oasis.opendocument.spreadsheet', odp:'application/vnd.oasis.opendocument.presentation' };
-const mimeOf = f => f.type || MIME[(f.name.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function uploadOne(file){
-  const key = cfg.key();
-  const start = await fetch(`${API}/upload/v1beta/${cfg.store()}:uploadToFileSearchStore`, {
-    method: 'POST',
-    headers: { 'x-goog-api-key': key, 'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
-      'X-Goog-Upload-Header-Content-Length': String(file.size), 'X-Goog-Upload-Header-Content-Type': mimeOf(file), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ displayName: file.name, mimeType: mimeOf(file) })
+/* 依步驟挑選資料；超過上限時切段、依關鍵字挑最相關的段落 */
+function contextFor(i, d){
+  const files = DATA.files.filter(f => f.steps === 'all' || f.steps.includes(i + 1));
+  const budget = cfg.budget();
+  const total = files.reduce((a, f) => a + f.text.length, 0);
+  if (total <= budget) return files.map(f => ({ ...f, partial: false }));
+  const kw = [...STEPS[i].k, ...[d.cnComp, d.usComp, d.focus].join('、').split(/[、,，\s]+/)].filter(w => w && w.length > 1).map(w => w.toLowerCase());
+  const chunks = [];
+  files.forEach((f, fi) => {
+    const paras = f.text.split(/\n\s*\n/); let buf = '', ci = 0;
+    const push = () => { if (buf.trim()) { const low = buf.toLowerCase(); const score = (ci === 0 ? 1000 : 0) + kw.reduce((a, w) => a + low.split(w).length - 1, 0); chunks.push({ fi, ci: ci++, text: buf, score }) } buf = '' };
+    for (const p of paras) { if (buf.length + p.length > 1500) push(); buf += (buf ? '\n\n' : '') + p }
+    push();
   });
-  if (!start.ok) throw new Error(friendly(start.status, await start.text()));
-  const upUrl = start.headers.get('x-goog-upload-url');
-  if (!upUrl) throw new Error('Google 沒有回傳上傳網址（可能是瀏覽器限制），請改用 README 的本機伺服器方式開啟。');
-  const r = await fetch(upUrl, { method: 'POST', headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' }, body: file });
-  const t = await r.text();
-  if (!r.ok) throw new Error(friendly(r.status, t));
-  let op = {}; try { op = JSON.parse(t) } catch (e) {}
-  for (let i = 0; op.name && !op.done && i < 120; i++) { await sleep(3000); op = await api('GET', '/v1beta/' + op.name) }
-  if (op.error) throw new Error(op.error.message);
-  return op;
+  const picked = []; let used = 0;
+  for (const c of [...chunks].sort((a, b) => b.score - a.score)) { if (used + c.text.length > budget) continue; picked.push(c); used += c.text.length }
+  return files.map((f, fi) => {
+    const mine = picked.filter(c => c.fi === fi).sort((a, b) => a.ci - b.ci);
+    const all = chunks.filter(c => c.fi === fi).length;
+    return mine.length ? { ...f, text: mine.map(c => c.text).join('\n\n［…］\n\n'), partial: mine.length < all } : null;
+  }).filter(Boolean);
 }
-$('uploadBtn').addEventListener('click', async () => {
-  const files = [...$('files').files];
-  if (!cfg.store()) return setStatus($('upStatus'), '請先在左邊建立或選擇檔案庫。', 'err');
-  if (!files.length) return setStatus($('upStatus'), '請先選擇檔案。', 'err');
-  const b = $('uploadBtn'); b.disabled = true;
-  const log = [];
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    $('upProg').style.width = (i / files.length * 100) + '%';
-    setStatus($('upStatus'), log.concat(`上傳並建立索引中（${i+1}/${files.length}）：${f.name}…`).join('\n'));
-    if (f.size > 100 * 1024 * 1024) { log.push('✗ ' + f.name + '：超過 100 MB'); continue }
-    try { await uploadOne(f); log.push('✓ ' + f.name) } catch (e) { log.push('✗ ' + f.name + '：' + e.message) }
-  }
-  $('upProg').style.width = '100%';
-  setStatus($('upStatus'), log.join('\n'), log.some(l => l.startsWith('✗')) ? 'err' : 'ok');
-  $('files').value = ''; b.disabled = false; loadDocs(); loadStores();
-});
 
 /* ---------- 泡泡瑪特七步驟分析 ---------- */
 const STEPS = [
   { t: '現狀與概述', f: '中、美財務報表 3 年期',
+    k: ["營收","收入","毛利","淨利","利潤","財務","年度","中國","美國","海外","地區","現金","存貨"],
     p: `整理公司現狀與概述：
 - 公司簡介、商業模式、主要 IP 與產品線、營收來源結構（依地區、通路、IP）。
 - 依 {years} 三年度財報，分別整理「中國（含港澳台）」與「美國／海外」的財務表現：營收、毛利率、營業利益、淨利、存貨、現金流，以及年增率。用表格呈現（列：指標；欄：年度×地區）。
 - 計算並解讀關鍵比率（毛利率、淨利率、存貨週轉、海外營收占比）。
 - 總結三年趨勢與重點觀察。` },
   { t: '公司內部價值分析', f: '價值鏈、VRIO、競爭優勢四大基石、產品生命週期',
+    k: ["價值鏈","IP","設計師","供應鏈","門市","機器人","會員","品牌","生命週期","LABUBU","MOLLY","SKULLPANDA","產品"],
     p: `進行公司內部價值分析：
 - 價值鏈分析：主要活動（進料、生產、出貨、行銷銷售、服務）與支援活動（基礎設施、人資、技術、採購），指出創造價值與成本的關鍵環節。
 - VRIO：列出主要資源與能力（IP、設計師生態、通路、會員、供應鏈、品牌），逐一判斷 V／R／I／O，並得出競爭意涵（競爭劣勢／均勢／暫時優勢／持續優勢），用表格。
 - 競爭優勢四大基石：效率、品質、創新、顧客回應，逐項評估並舉證。
 - 產品生命週期：主要 IP（如 LABUBU、MOLLY、SKULLPANDA 等）各自位於導入／成長／成熟／衰退哪一期，並說明依據。` },
   { t: '國內及海外市場環境分析', f: 'CR、HHI、鑽石模型、PESTEL',
+    k: ["市占","市場份額","市場規模","集中","CR","HHI","政策","法規","經濟","消費","社會","科技","環境","政府","產業"],
     p: `分別針對中國市場與美國市場進行環境分析：
-- 產業集中度：以檔案庫中的市占率資料計算 CR4（或 CR5、CR8）與 HHI，列出計算過程與市占率表，判斷市場結構（寡占／壟斷性競爭等）。若缺少市占率資料，請說明缺哪些。
+- 產業集中度：以參考資料中的市占率資料計算 CR4（或 CR5、CR8）與 HHI，列出計算過程與市占率表，判斷市場結構（寡占／壟斷性競爭等）。若缺少市占率資料，請說明缺哪些。
 - 鑽石模型：生產要素、需求條件、相關與支援產業、企業策略結構與同業競爭，以及機會與政府，分中、美兩地比較。
 - PESTEL：政治、經濟、社會、科技、環境、法律，分中、美兩地用表格呈現，標註對公司的影響（正／負）。` },
   { t: '中美競爭者分析', f: 'VRIO、價值曲線',
+    k: ["競爭","對手","52TOYS","TOP TOY","名創","Funko","Mattel","Hasbro","價格","定位","通路"],
     p: `進行競爭者分析：
 - 中國競爭者：{cnComp}；美國競爭者：{usComp}。
 - 對每一位競爭者做 VRIO（與本公司比較），用表格。
 - 價值曲線（策略草圖）：選定 6–10 個顧客重視的競爭因素（如價格、IP 豐富度、盲盒體驗、收藏性、通路覆蓋、會員經營、品牌形象、聯名），為本公司與各競爭者打 1–5 分，用表格呈現，並說明本公司差異化在哪裡、哪裡可「消除／減少／提升／創造」。` },
   { t: '判斷公司問題', f: '公司本身、美國、中國',
+    k: ["問題","風險","下滑","挑戰","依賴","庫存","二手","黃牛","退貨","監管"],
     p: `根據前面步驟的分析，判斷公司問題，分三類列出：
 1. 公司本身的問題
 2. 美國市場的問題
 3. 中國市場的問題
-每一項問題說明：現象、證據（引用前面分析或檔案庫資料）、嚴重程度（高／中／低）、成因。最後排出最需要優先解決的前 3 項。` },
+每一項問題說明：現象、證據（引用前面分析或參考資料）、嚴重程度（高／中／低）、成因。最後排出最需要優先解決的前 3 項。` },
   { t: '選定市場並解決問題', f: 'IR 方格、BCG、安索夫矩陣',
+    k: ["海外","國際","在地","擴張","市場","成長","新品","多角化","IP","門市"],
     p: `選定市場並提出解決方案：
 - IR 方格（全球整合 vs. 在地回應）：判斷公司應採取國際、多國、全球或跨國策略，分中、美市場說明。
 - BCG 矩陣：將主要 IP／產品線（或區域業務）分到明星、金牛、問號、狗，說明依據與資源配置建議。
 - 安索夫矩陣：市場滲透、市場開發、產品開發、多角化，各列出可行方案並評估。
 - 綜合以上，選定優先市場，並分別提出「解決公司本身問題」與「解決選定市場問題」的具體方案，對應步驟五列出的問題。` },
   { t: '公司轉型及長期建議、未來市場預測', f: '產業預測、短中長期策略',
+    k: ["預測","未來","趨勢","2026","2027","2028","2030","年複合","CAGR","轉型","規模"],
     p: `提出轉型與長期建議：
-- 未來市場預測：依檔案庫中的產業預測資料，說明中國與美國潮玩／收藏玩具市場未來 3–5 年的規模、成長率與趨勢。
+- 未來市場預測：依參考資料中的產業預測資料，說明中國與美國潮玩／收藏玩具市場未來 3–5 年的規模、成長率與趨勢。
 - 公司轉型方向（例如從盲盒公司走向 IP 平台公司）的評估。
 - 依產業預測結果，給出短期（1 年內）、中期（1–3 年）、長期（3–5 年以上）策略建議，用表格：期程｜策略｜具體行動｜KPI｜對應解決的問題。
 - 最後給出 3–5 條最終決策建議。` }
@@ -426,53 +437,36 @@ const STEPS = [
 
 const SYS_STRICT = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
 規則：
-1. 事實、財務數字、市占率、市場數據與案例，只能使用 File Search 工具從檔案庫取得的內容，不得用你自己的訓練知識補充，也不得編造任何數字。
-2. 重要數據與判斷要標明出自檔案庫哪一份文件。
-3. 檔案庫找不到的資料，請明確寫「檔案庫中沒有相關資料」，並列出需要補充的資料（例如：2024 年報、美國潮玩市場規模報告），不要自行推測數字。
-4. 分析框架的推論（例如 VRIO 判斷）可以由你根據檔案庫資料推導，但要寫出依據。`;
+1. 事實、財務數字、市占率、市場數據與案例，只能使用使用者訊息中「參考資料」區塊的內容，不得用你自己的訓練知識補充，也不得編造任何數字。
+2. 重要數據與判斷要用【檔名】標明出處。
+3. 參考資料中找不到的資料，請明確寫「資料庫中沒有相關資料」，並列出需要補充的資料（例如：2024 年報、美國潮玩市場規模報告），不要自行推測數字。
+4. 分析框架的推論（例如 VRIO 判斷）可以由你根據參考資料推導，但要寫出依據。`;
 const SYS_LOOSE = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
-優先使用 File Search 工具從檔案庫取得的內容並標註出處。若需要檔案庫以外的一般知識，請標示「（一般知識，非檔案庫內容）」。不得編造數字。`;
+優先使用使用者訊息中「參考資料」區塊的內容，並用【檔名】標註出處。若需要參考資料以外的一般知識，請標示「（一般知識，非資料庫內容）」。不得編造數字。`;
 
 function fill(s, d){ return s.replace(/\{(\w+)\}/g, (_, k) => d[k] || '（未填）') }
-function buildStepPrompt(i, d, prev){
+function buildStepPrompt(i, d, prev, ctx){
   const s = STEPS[i];
-  let p = `分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.focus ? `分析重點：${d.focus}\n` : '');
-  if (prev.length) p += `\n以下是前面步驟已完成的分析結果，請延續並與之一致：\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
-  p += `\n現在請完成「步驟${i + 1}：${s.t}」（使用框架：${s.f}）。先搜尋檔案庫，再以 Markdown 輸出，標題用「## 步驟${i + 1}：${s.t}」，小節用 ###，比較內容盡量用表格。\n\n${fill(s.p, d)}\n\n最後加一小節「### 本步驟結論」，3–5 點。`;
+  let p = '';
+  p += ctx.length ? `# 參考資料（共 ${ctx.length} 份）\n` + ctx.map(f => `\n<<<資料開始【${f.file}】${f.partial ? '（節錄）' : ''}>>>\n${f.text}\n<<<資料結束【${f.file}】>>>`).join('\n') + '\n\n' : '# 參考資料\n（本步驟沒有任何參考資料）\n\n';
+  p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.focus ? `分析重點：${d.focus}\n` : '');
+  if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
+  p += `\n# 任務\n請完成「步驟${i + 1}：${s.t}」（使用框架：${s.f}），以 Markdown 輸出，標題用「## 步驟${i + 1}：${s.t}」，小節用 ###，比較內容盡量用表格。\n\n${fill(s.p, d)}\n\n最後加一小節「### 本步驟結論」，3–5 點。`;
   return p;
 }
 
 async function callGemini(sys, prompt){
   const model = cfg.model();
-  try {
-    const r = await api('POST', `/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      systemInstruction: { parts: [{ text: sys }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      tools: [{ fileSearch: { fileSearchStoreNames: [cfg.store()] } }],
-      generationConfig: { temperature: cfg.temp() }
-    });
-    const c = r.candidates?.[0];
-    if (!c) throw new Error('模型沒有回傳結果' + (r.promptFeedback?.blockReason ? '（被安全機制擋下：' + r.promptFeedback.blockReason + '）' : ''));
-    const text = (c.content?.parts || []).map(p => p.text || '').join('');
-    const cites = (c.groundingMetadata?.groundingChunks || []).map(g => g.retrievedContext || {}).map(x => ({ title: x.title || x.uri || '檔案庫文件', text: x.text || '' }));
-    return { text, cites, model };
-  } catch (e) {
-    // 若 generateContent 不支援 fileSearch，改用 Interactions API
-    if (e.status !== 400 || !/file|tool|search/i.test(e.raw || '')) throw e;
-    const r = await api('POST', '/v1beta/interactions', {
-      model, input: sys + '\n\n' + prompt,
-      tools: [{ type: 'file_search', file_search_store_names: [cfg.store()] }]
-    });
-    let text = '', cites = [];
-    for (const s of r.steps || r.outputs || []) {
-      for (const p of Array.isArray(s.content) ? s.content : [s]) {
-        if (p.type === 'text' && p.text) text += p.text;
-        for (const a of p.annotations || []) if (a.type === 'file_citation') cites.push({ title: a.file_name || a.source || '檔案庫文件', text: a.page_number ? '第 ' + a.page_number + ' 頁' : '' });
-      }
-    }
-    return { text, cites, model };
-  }
+  const r = await api('POST', `/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    systemInstruction: { parts: [{ text: sys }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: cfg.temp() }
+  });
+  const c = r.candidates?.[0];
+  if (!c) throw new Error('模型沒有回傳結果' + (r.promptFeedback?.blockReason ? '（被安全機制擋下：' + r.promptFeedback.blockReason + '）' : ''));
+  return { text: (c.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''), model, tokens: r.usageMetadata?.promptTokenCount };
 }
+
 /* 簡易 Markdown 轉 HTML（先跳脫再轉換） */
 function md(src){
   const lines = esc(src).split('\n'); let h = '', list = null, tbl = [];
@@ -499,25 +493,25 @@ function md(src){
 }
 
 /* ---------- 報告狀態與顯示 ---------- */
-let report = null;   // { id, date, input, strict, storeName, model, steps: {i: {text,cites,model}} }
+let report = null;   // { id, date, input, strict, storeName, model, steps: {i: {text,used,model}} }
 let stopFlag = false;
 
 $('stepChecks').innerHTML = STEPS.map((s, i) => `<label style="font-weight:400;margin:6px 0"><input type="checkbox" class="stepChk" value="${i}" checked style="width:auto;margin-right:6px"><strong>${i + 1}. ${esc(s.t)}</strong> <small>${esc(s.f)}</small></label>`).join('');
 
-function citesHtml(cites){
-  const uniq = [];
-  for (const c of cites) { const u = uniq.find(x => x.title === c.title); if (u) { if (c.text) u.texts.push(c.text) } else uniq.push({ title: c.title, texts: c.text ? [c.text] : [] }) }
-  return uniq.length ? `<div class="cites"><strong>參考來源（${uniq.length}）</strong>${uniq.map(u => `<details><summary>${esc(u.title)}</summary>${u.texts.map(t => `<pre>${esc(t)}</pre>`).join('')}</details>`).join('')}</div>` : '';
+function usedHtml(s){
+  const used = s.used || [];
+  if (!used.length) return '';
+  return `<div class="cites"><strong>本步驟提供給 AI 的資料（${used.length} 份${s.tokens ? '，約 ' + s.tokens.toLocaleString() + ' tokens' : ''}）</strong><ul>${used.map(u => `<li>${esc(u.file)}${u.partial ? '（節錄）' : ''}${s.text.includes(u.file) ? '・<strong>有引用</strong>' : ''}</li>`).join('')}</ul></div>`;
 }
 function render(){
   if (!report) return;
   const done = Object.keys(report.steps).map(Number).sort((a, b) => a - b);
   $('stepNav').innerHTML = done.map(i => `<button type="button" class="ghost" data-jump="${i}" style="flex:none">${i + 1}. ${esc(STEPS[i].t)}</button>`).join('');
-  $('result').innerHTML = `<p class="note">${esc(report.date)}・${esc(report.model || '')}・檔案庫：${esc(report.storeName)}${report.strict ? '・嚴格模式' : ''}</p>` +
+  $('result').innerHTML = `<p class="note">${esc(report.date)}・${esc(report.model || '')}・資料：${esc(report.storeName)}${report.strict ? '・嚴格模式' : ''}</p>` +
     (done.length ? done.map(i => {
       const s = report.steps[i];
-      const warn = report.strict && !s.cites.length ? '<div class="warn">這個步驟沒有引用到任何檔案庫內容，結果可能不可靠，請確認檔案庫有相關資料。</div>' : '';
-      return `<article id="step-${i}" style="margin-bottom:28px"><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-rerun="${i}" style="min-height:36px">重跑此步驟</button></div>${warn}<div class="md">${md(s.text)}</div>${citesHtml(s.cites)}</article>`;
+      const warn = !(s.used || []).length ? '<div class="warn">這個步驟沒有任何參考資料，請到「資料庫」確認有資料標記為此步驟或共用。</div>' : '';
+      return `<article id="step-${i}" style="margin-bottom:28px"><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-rerun="${i}" style="min-height:36px">重跑此步驟</button></div>${warn}<div class="md">${md(s.text)}</div>${usedHtml(s)}</article>`;
     }).join('') : '<p class="empty">尚無結果。</p>');
 }
 $('stepNav').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) $('step-' + b.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }) });
@@ -543,11 +537,11 @@ $('history').addEventListener('change', e => {
 
 async function run(idx, reuse){
   if (!cfg.key()) return setStatus($('genStatus'), '請先到「API 設定」輸入 Gemini API Key。', 'err');
-  if (!cfg.store()) return setStatus($('genStatus'), '請先到「檔案庫」建立並選擇一個檔案庫，上傳泡泡瑪特相關資料。', 'err');
+  if (!DATA.files.length) return setStatus($('genStatus'), '尚未載入任何參考資料，請到「資料庫」分頁確認 data 資料夾。', 'err');
   if (!idx.length) return setStatus($('genStatus'), '請至少勾選一個步驟。', 'err');
   const d = Object.fromEntries(new FormData($('form')));
   const strict = $('f_strict').checked, chain = $('f_chain').checked;
-  if (!reuse || !report) report = { id: String(Date.now()), date: new Date().toLocaleString('zh-TW', { hour12: false }), input: d, strict, storeName: cfg.storeName(), steps: {} };
+  if (!reuse || !report) report = { id: String(Date.now()), date: new Date().toLocaleString('zh-TW', { hour12: false }), input: d, strict, storeName: DATA.src, steps: {} };
   report.input = d; report.strict = strict;
   const sys = strict ? SYS_STRICT : SYS_LOOSE;
   stopFlag = false; $('genBtn').disabled = true; $('stopBtn').hidden = false;
@@ -559,7 +553,9 @@ async function run(idx, reuse){
     setStatus($('genStatus'), `正在執行步驟 ${i + 1}：${STEPS[i].t}（${n + 1}/${idx.length}），每步約 30–90 秒…`);
     const prev = chain ? Object.keys(report.steps).map(Number).filter(j => j < i).sort((a, b) => a - b).map(j => ({ i: j, text: report.steps[j].text })) : [];
     try {
-      const r = await callGemini(sys, buildStepPrompt(i, d, prev));
+      const ctx = contextFor(i, d);
+      const r = await callGemini(sys, buildStepPrompt(i, d, prev, ctx));
+      r.used = ctx.map(f => ({ file: f.file, partial: f.partial }));
       report.steps[i] = r; report.model = r.model; ok++;
       render(); saveReport(); $('step-' + i)?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
@@ -590,12 +586,12 @@ $('dlBtn').addEventListener('click', () => {
 function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
   for (const s of ['gen','lib','set']) $('tab-' + s).hidden = s !== t;
-  if (t === 'lib' && cfg.key()) { loadStores(); loadDocs() }
+  
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
 
-loadSettings(); fillHistory();
+loadSettings(); fillHistory(); loadSiteData();
 if (!cfg.key()) showTab('set');
 }
 </script>
