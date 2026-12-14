@@ -5,75 +5,91 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>泡泡瑪特 AI 策略分析</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#2a201c);--ink:light-dark(#1a1817,#f5ece8);--mute:light-dark(#6b5e59,#b9a8a1);--teal:light-dark(#0d7680,#4fb7c0);--claret:light-dark(#990f3d,#ff7aa3);--line:light-dark(#e9c9c0,#3d302b)}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f6,#1b1220);--card:light-dark(#ffffff,#271b2d);--ink:light-dark(#231a24,#f8eef4);--mute:light-dark(#7a6a78,#bba9b8);
+--teal:light-dark(#e60023,#ff4d63);--claret:light-dark(#b0124f,#ff86b3);--line:light-dark(#ffd3dc,#45304c);--soft:light-dark(#fff0f3,#33233a);
+--c1:#ff9ec7;--c2:#ffd84d;--c3:#7fdcc8;--c4:#a9b8ff;--c5:#ffb27a;--c6:#c7a6ff;--c7:#8fd3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--ink);color:var(--bg);padding:20px 16px}
-header .in,main{max-width:1240px;margin:0 auto}
-h1{font:800 clamp(28px,5vw,44px)/1.05 "Libre Franklin","Noto Sans TC",sans-serif;margin:0 0 6px}
-header p{margin:0;opacity:.8}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:16px}
-nav button{background:transparent;color:var(--bg);border:1px solid currentColor;opacity:.7}
-nav button[aria-selected=true]{opacity:1;background:var(--bg);color:var(--ink)}
-main{padding:20px 16px 60px}
-section[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
-@media(min-width:861px){#form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Baloo 2","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{position:relative;overflow:hidden;background:var(--teal);color:#fff;padding:28px 16px 0;
+ background-image:radial-gradient(circle at 88% 20%,rgba(255,255,255,.22) 0 70px,transparent 71px),radial-gradient(circle at 76% 85%,rgba(255,216,77,.55) 0 38px,transparent 39px),radial-gradient(circle at 96% 78%,rgba(255,158,199,.6) 0 26px,transparent 27px),radial-gradient(circle at 63% 18%,rgba(127,220,200,.55) 0 18px,transparent 19px),radial-gradient(circle at 54% 70%,rgba(255,255,255,.18) 0 12px,transparent 13px)}
+header .in,main{max-width:1100px;margin:0 auto}
+h1{font:900 clamp(30px,5.5vw,50px)/1.05 "Baloo 2","Noto Sans TC",sans-serif;margin:0 0 8px;letter-spacing:.5px}
+h1 span{display:inline-block;background:#fff;color:var(--teal);border-radius:999px;padding:0 16px;margin-right:6px;transform:rotate(-3deg)}
+header p{margin:0;max-width:640px;opacity:.95}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+nav button{background:rgba(255,255,255,.18);color:#fff;border:0;box-shadow:none;border-radius:18px 18px 0 0;min-height:48px;padding:0 20px;font-weight:700}
+nav button[aria-selected=true]{background:var(--bg);color:var(--teal)}
+main{padding:26px 16px 70px}
+section[hidden],[hidden]{display:none!important}
+.narrow{max-width:860px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.card+.card{margin-top:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-h2{font-size:22px;margin:0 0 12px}
-h3{font-size:17px;margin:18px 0 8px}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+h2{font:900 24px/1.2 "Baloo 2","Noto Sans TC",sans-serif;margin:0 0 14px}
+h3{font-size:17px;font-weight:800;margin:20px 0 8px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
 label small{font-weight:400;color:var(--mute)}
-input,select,textarea{width:100%;font:16px/1.4 inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#1c1512);color:var(--ink)}
+input,select,textarea{width:100%;font:16px/1.4 inherit;padding:11px 14px;border:2px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
-button{font:600 15px/1 inherit;min-height:44px;padding:0 16px;border-radius:8px;border:0;cursor:pointer;background:var(--teal);color:#fff}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.danger{background:var(--claret)}
+input[type=checkbox]{accent-color:var(--teal)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--c2);outline-offset:1px}
+button{font:700 15px/1 inherit;min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 3px 0 light-dark(#a8001a,#b3263a)}
+button:active{transform:translateY(2px);box-shadow:none}
+button.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+button.danger{background:var(--claret);box-shadow:none}
 button:disabled{opacity:.5;cursor:wait}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>input,.row>select{flex:1 1 200px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.status{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:8px;background:light-dark(#fde9e3,#33251f);white-space:pre-wrap}
-.status.ok{border-left:4px solid var(--teal)}.status.err{border-left:4px solid var(--claret)}
+.status{font-size:14px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--soft);white-space:pre-wrap}
+.status.ok{border-left:6px solid var(--c3)}.status.err{border-left:6px solid var(--teal)}
 .status:empty{display:none}
-.banner{background:var(--claret);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:16px}
-.banner button{background:#fff;color:var(--claret);margin-left:8px;min-height:36px}
-ul.list{list-style:none;padding:0;margin:8px 0 0}
-ul.list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-ul.list li span{overflow-wrap:anywhere}
-ul.list li.active{font-weight:700;color:var(--teal)}
-ul.list button{min-height:36px;padding:0 10px;font-size:14px}
-#out{min-height:240px}
+.banner{background:var(--c2);color:#231a24;padding:12px 18px;border-radius:999px;margin-bottom:18px;font-weight:700}
+.banner button{margin-left:8px;min-height:36px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
+.steps label{margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--sc);color:#231a24;font-weight:400;cursor:pointer;line-height:1.35}
+.steps label b{display:block;font-size:15px}
+.steps label small{color:#4a3d49}
+.steps input{width:20px;height:20px;flex:none;margin-top:2px}
+.bubble{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#231a24;font-weight:900;flex:none}
+.big{min-height:56px;font-size:18px;padding:0 34px}
+#out{min-height:300px}
 #out .md{overflow-wrap:anywhere}
-#out .md table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
-#out .md th,#out .md td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-#out .md h1,#out .md h2,#out .md h3{font-size:20px;margin:20px 0 8px;color:var(--teal)}
+#out .md table{border-collapse:separate;border-spacing:0;width:100%;margin:12px 0;font-size:14px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+#out .md th{background:var(--soft)}
+#out .md th,#out .md td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+#out .md h1,#out .md h2,#out .md h3{font-size:20px;margin:22px 0 8px;color:var(--teal)}
 .empty{color:var(--mute);padding:40px 0;text-align:center}
-.cites{margin-top:18px;border-top:2px solid var(--ink);padding-top:10px;font-size:14px}
-.cites details{margin:6px 0}
-.cites summary{cursor:pointer;font-weight:600}
-.cites pre{white-space:pre-wrap;font:13px/1.5 inherit;background:light-dark(#fde9e3,#33251f);padding:8px;border-radius:6px;max-height:200px;overflow:auto}
-#dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}#dataTbl th:nth-child(n+3),#dataTbl td:nth-child(n+3){white-space:nowrap}
-#stepTabs button{flex:none;min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}#stepTabs button[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cites{margin-top:18px;border-top:2px dashed var(--line);padding-top:10px;font-size:14px}
+#dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:8px;text-align:left}#dataTbl th:nth-child(n+3),#dataTbl td:nth-child(n+3){white-space:nowrap}
+#stepTabs{gap:6px}
+#stepTabs button{flex:none;min-height:40px;padding:0 14px;font-size:14px;background:var(--sc,var(--soft));color:#231a24;border:2px solid transparent;box-shadow:none}
+#stepTabs button[data-page=all]{background:var(--soft);color:var(--ink)}
+#stepTabs button[aria-selected=true]{border-color:var(--ink);transform:translateY(-2px)}
 #pEdit{min-height:280px;font:14px/1.6 inherit}
-.warn{border-left:4px solid var(--claret);padding:8px 12px;background:light-dark(#fde9e3,#33251f);margin:10px 0;font-size:14px}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
-.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.stephead{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;background:var(--sc);color:#231a24;margin-bottom:14px}
+.stephead h3{margin:0}
+.warn{border-left:6px solid var(--c2);padding:10px 14px;background:var(--soft);border-radius:12px;margin:10px 0;font-size:14px}
+.prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
+details summary{cursor:pointer;font-weight:700}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}button:active{transform:none}}
 </style>
 </head>
 <body>
 <header><div class="in">
-  <h1>泡泡瑪特 AI 策略分析</h1>
+  <h1><span>POP</span>泡泡瑪特 AI 策略分析</h1>
   <p>七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，逐步完成從財報到長期策略的完整報告。</p>
   <nav role="tablist">
-    <button role="tab" data-tab="gen" aria-selected="true">策略分析</button>
+    <button role="tab" data-tab="gen" aria-selected="true">分析設定</button>
+    <button role="tab" data-tab="report" aria-selected="false">分析報告</button>
     <button role="tab" data-tab="lib" aria-selected="false">資料庫</button>
     <button role="tab" data-tab="set" aria-selected="false">API 設定</button>
   </nav>
@@ -82,10 +98,9 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 <main>
 <div id="needKey" class="banner" hidden>尚未設定 Gemini API Key。<button id="goSet" type="button">前往設定</button></div>
 
-<!-- 產生策略 -->
+<!-- 分析設定 -->
 <section id="tab-gen">
-<div class="grid">
-  <form id="form" class="card">
+  <form id="form" class="card narrow">
     <h2>分析設定</h2>
     <div class="two">
       <div><label for="f_company">分析企業</label><input id="f_company" name="company" value="泡泡瑪特（Pop Mart，港股 9992）" required></div>
@@ -95,7 +110,7 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko、Mattel、Hasbro">
     <label for="f_focus">分析重點／補充說明 <small>（選填）</small></label><textarea id="f_focus" name="focus" placeholder="例：著重 LABUBU 熱潮是否可持續、北美門市擴張"></textarea>
     <h3>分析步驟</h3>
-    <div id="stepChecks"></div>
+    <div id="stepChecks" class="steps"></div>
     <label><input type="checkbox" id="f_chain" checked style="width:auto;margin-right:6px">把前面步驟的結果帶入後面步驟（建議開啟）</label>
     <label><input type="checkbox" id="f_strict" checked style="width:auto;margin-right:6px">只能根據資料庫內容回答（嚴格模式）</label>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:14px">共通規則（所有步驟共用的系統提示詞）</summary>
@@ -105,13 +120,15 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
     </details>
     <p class="note" id="storeHint"></p>
     <div class="row" style="margin-top:14px">
-      <button type="submit" id="genBtn">執行勾選的步驟</button>
-      <button type="button" class="ghost" id="stopBtn" hidden>停止</button>
+      <button type="submit" id="genBtn" class="big">開始分析</button>
+      <button type="button" class="ghost" id="toReport">查看分析報告</button>
     </div>
-    <div class="prog"><i id="genProg"></i></div>
     <div class="status" id="genStatus"></div>
   </form>
+</section>
 
+<!-- 分析報告 -->
+<section id="tab-report" hidden>
   <div class="card" id="out">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">分析報告</h2>
@@ -121,11 +138,12 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
         <button type="button" class="ghost" id="dlBtn">下載 .md</button>
       </div>
     </div>
+    <div class="row" id="runBar" hidden><div class="prog" style="flex:1"><i id="genProg"></i></div><button type="button" class="ghost" id="stopBtn">停止</button></div>
+    <div class="status" id="repStatus"></div>
     <div class="row" id="stepTabs" role="tablist" style="margin:12px 0;gap:4px"></div>
-    <div id="page-all"><div id="result"><p class="empty">勾選步驟後按「執行」，或點上方的步驟分頁單獨執行、修改提示詞。</p></div></div>
+    <div id="page-all"><div id="result"><p class="empty">還沒有報告。到「分析設定」按「開始分析」，或點上方的步驟分頁單獨執行、修改提示詞。</p></div></div>
     <div id="page-step" hidden></div>
   </div>
-</div>
 </section>
 <!-- 資料庫 -->
 <section id="tab-lib" hidden>
@@ -166,7 +184,7 @@ ul.list button{min-height:36px;padding:0 10px;font-size:14px}
 
 <!-- 設定 -->
 <section id="tab-set" hidden>
-<div class="card" style="max-width:720px">
+<div class="card narrow">
   <h2>Gemini API 設定</h2>
   <label for="apiKey">API Key <small>（到 Google AI Studio 取得：aistudio.google.com/apikey）</small></label>
   <div class="row"><input id="apiKey" type="password" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="toggleKey">顯示</button></div>
@@ -609,8 +627,8 @@ async function loadSitePrompts(){
   fillSys(); if (curPage !== 'all') renderStepPage(curPage);
 }
 function fillSys(){ $('sysStrict').value = getPrompt('sysStrict'); $('sysLoose').value = getPrompt('sysLoose') }
-$('saveSys').addEventListener('click', () => { setPrompt('sysStrict', $('sysStrict').value); setPrompt('sysLoose', $('sysLoose').value); setStatus($('genStatus'), '已儲存共通規則（這台電腦）。', 'ok') });
-$('resetSys').addEventListener('click', () => { delete PROMPTS.local.sysStrict; delete PROMPTS.local.sysLoose; delete PROMPTS.site.sysStrict; delete PROMPTS.site.sysLoose; ls.set('gm_prompts', JSON.stringify(PROMPTS.local)); fillSys(); setStatus($('genStatus'), '已還原預設規則。按任一步驟頁的「儲存提示詞到 GitHub」可同步到網站。', 'ok') });
+$('saveSys').addEventListener('click', () => { setPrompt('sysStrict', $('sysStrict').value); setPrompt('sysLoose', $('sysLoose').value); gs( '已儲存共通規則（這台電腦）。', 'ok') });
+$('resetSys').addEventListener('click', () => { delete PROMPTS.local.sysStrict; delete PROMPTS.local.sysLoose; delete PROMPTS.site.sysStrict; delete PROMPTS.site.sysLoose; ls.set('gm_prompts', JSON.stringify(PROMPTS.local)); fillSys(); gs( '已還原預設規則。按任一步驟頁的「儲存提示詞到 GitHub」可同步到網站。', 'ok') });
 
 function fill(s, d){ return s.replace(/\{(\w+)\}/g, (m, k) => k in d ? (d[k] || '（未填）') : m) }
 function buildStepPrompt(i, d, prev, ctx){
@@ -660,10 +678,11 @@ function md(src){
 }
 
 /* ---------- 報告狀態與顯示 ---------- */
+function gs(msg, kind){ setStatus($('genStatus'), msg, kind); setStatus($('repStatus'), msg, kind) }
 let report = null;   // { id, date, input, strict, storeName, model, steps: {i: {text,used,model}} }
 let stopFlag = false;
 
-$('stepChecks').innerHTML = STEPS.map((s, i) => `<label style="font-weight:400;margin:6px 0"><input type="checkbox" class="stepChk" value="${i}" checked style="width:auto;margin-right:6px"><strong>${i + 1}. ${esc(s.t)}</strong> <small>${esc(s.f)}</small></label>`).join('');
+$('stepChecks').innerHTML = STEPS.map((s, i) => `<label style="--sc:var(--c${i + 1})"><input type="checkbox" class="stepChk" value="${i}" checked><span class="bubble">${i + 1}</span><span><b>${esc(s.t)}</b><small>${esc(s.f)}</small></span></label>`).join('');
 
 function usedHtml(s){
   const used = s.used || [];
@@ -686,7 +705,7 @@ $('result').addEventListener('click', e => { const b = e.target.closest('[data-r
 let curPage = 'all';
 function renderTabs(){
   $('stepTabs').innerHTML = `<button type="button" role="tab" data-page="all" aria-selected="${curPage === 'all'}">總覽</button>` +
-    STEPS.map((s, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${curPage === i}">${i + 1}. ${esc(s.t)}${report?.steps[i] ? ' ✓' : ''}</button>`).join('');
+    STEPS.map((s, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${curPage === i}" style="--sc:var(--c${i + 1})">${i + 1}. ${esc(s.t)}${report?.steps[i] ? ' ✓' : ''}</button>`).join('');
 }
 function showPage(p){
   curPage = p; renderTabs();
@@ -703,7 +722,7 @@ function stepResultHtml(i){
 }
 function renderStepPage(i){
   const k = 'step' + i;
-  $('page-step').innerHTML = `<h3 style="margin-top:0">步驟 ${i + 1}：${esc(STEPS[i].t)} <small style="font-weight:400;color:var(--mute)">${esc(STEPS[i].f)}</small></h3>
+  $('page-step').innerHTML = `<div class="stephead" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><div><h3>${esc(STEPS[i].t)}</h3><small>${esc(STEPS[i].f)}</small></div></div>
   <details ${report?.steps[i] ? '' : 'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">提示詞${isCustom(k) ? '（已修改）' : '（預設）'}</summary>
     <textarea id="pEdit" aria-label="步驟 ${i + 1} 提示詞" style="margin-top:8px"></textarea>
     <p class="note">可用變數：{company} 分析企業、{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{focus} 分析重點。參考資料、分析設定與前面步驟的結果會自動附在提示詞前面。</p>
@@ -758,21 +777,21 @@ $('history').addEventListener('change', e => {
 });
 
 async function run(idx, reuse){
-  if (!cfg.key()) return setStatus($('genStatus'), '請先到「API 設定」輸入 Gemini API Key。', 'err');
-  if (!DATA.files.length) return setStatus($('genStatus'), '尚未載入任何參考資料，請到「資料庫」分頁確認 data 資料夾。', 'err');
-  if (!idx.length) return setStatus($('genStatus'), '請至少勾選一個步驟。', 'err');
+  if (!cfg.key()) return gs( '請先到「API 設定」輸入 Gemini API Key。', 'err');
+  if (!DATA.files.length) return gs( '尚未載入任何參考資料，請到「資料庫」分頁確認 data 資料夾。', 'err');
+  if (!idx.length) return gs( '請至少勾選一個步驟。', 'err');
   const d = Object.fromEntries(new FormData($('form')));
   const strict = $('f_strict').checked, chain = $('f_chain').checked;
   if (!reuse || !report) report = { id: String(Date.now()), date: new Date().toLocaleString('zh-TW', { hour12: false }), input: d, strict, storeName: DATA.src, steps: {} };
   report.input = d; report.strict = strict;
   const sys = getPrompt(strict ? 'sysStrict' : 'sysLoose');
-  stopFlag = false; $('genBtn').disabled = true; $('stopBtn').hidden = false; if ($('pRun')) $('pRun').disabled = true;
+  stopFlag = false; $('genBtn').disabled = true; $('runBar').hidden = false; showTab('report'); if ($('pRun')) $('pRun').disabled = true;
   let ok = 0;
   for (let n = 0; n < idx.length; n++) {
     if (stopFlag) break;
     const i = idx[n];
     $('genProg').style.width = (n / idx.length * 100) + '%';
-    setStatus($('genStatus'), `正在執行步驟 ${i + 1}：${STEPS[i].t}（${n + 1}/${idx.length}），每步約 30–90 秒…`);
+    gs( `正在執行步驟 ${i + 1}：${STEPS[i].t}（${n + 1}/${idx.length}），每步約 30–90 秒…`);
     const prev = chain ? Object.keys(report.steps).map(Number).filter(j => j < i).sort((a, b) => a - b).map(j => ({ i: j, text: report.steps[j].text })) : [];
     try {
       const ctx = contextFor(i, d);
@@ -781,23 +800,23 @@ async function run(idx, reuse){
       report.steps[i] = r; report.model = r.model; ok++;
       render(); saveReport(); if (curPage === 'all') $('step-' + i)?.scrollIntoView({ behavior: 'smooth' }); else if (curPage === i && !$('pRun')) renderStepPage(i);
     } catch (err) {
-      setStatus($('genStatus'), `步驟 ${i + 1} 失敗：${err.message}\n已完成的步驟已保留，可修正後只重跑失敗的步驟。`, 'err');
-      $('genBtn').disabled = false; $('stopBtn').hidden = true; if ($('pRun')) $('pRun').disabled = false; return;
+      gs( `步驟 ${i + 1} 失敗：${err.message}\n已完成的步驟已保留，可修正後只重跑失敗的步驟。`, 'err');
+      $('genBtn').disabled = false; $('runBar').hidden = true; if ($('pRun')) $('pRun').disabled = false; return;
     }
   }
   $('genProg').style.width = '100%';
-  setStatus($('genStatus'), stopFlag ? `已停止，完成 ${ok} 個步驟。` : `完成 ${ok} 個步驟。`, 'ok');
-  $('genBtn').disabled = false; $('stopBtn').hidden = true;
+  gs( stopFlag ? `已停止，完成 ${ok} 個步驟。` : `完成 ${ok} 個步驟。`, 'ok');
+  $('genBtn').disabled = false; $('runBar').hidden = true;
   if (curPage !== 'all') renderStepPage(curPage);
 }
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   run([...document.querySelectorAll('.stepChk:checked')].map(c => +c.value), false);
 });
-$('stopBtn').addEventListener('click', () => { stopFlag = true; setStatus($('genStatus'), '將在目前步驟完成後停止…') });
+$('stopBtn').addEventListener('click', () => { stopFlag = true; gs( '將在目前步驟完成後停止…') });
 $('copyBtn').addEventListener('click', async () => {
   if (!report) return;
-  try { await navigator.clipboard.writeText(fullText()); setStatus($('genStatus'), '已複製全文到剪貼簿。', 'ok') } catch (e) { setStatus($('genStatus'), '無法複製，請手動選取文字。', 'err') }
+  try { await navigator.clipboard.writeText(fullText()); gs( '已複製全文到剪貼簿。', 'ok') } catch (e) { gs( '無法複製，請手動選取文字。', 'err') }
 });
 $('dlBtn').addEventListener('click', () => {
   if (!report) return;
@@ -808,11 +827,13 @@ $('dlBtn').addEventListener('click', () => {
 /* ---------- 分頁 ---------- */
 function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
-  for (const s of ['gen','lib','set']) $('tab-' + s).hidden = s !== t;
+  for (const s of ['gen','report','lib','set']) $('tab-' + s).hidden = s !== t;
+  window.scrollTo(0, 0);
   
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
+$('toReport').addEventListener('click', () => showTab('report'));
 
 loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSiteData(); loadSitePrompts();
 if (!cfg.key()) showTab('set');
