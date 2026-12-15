@@ -1,0 +1,465 @@
+===== Business Model and Future Prospects of POP MART:A MultifacetedAnalysis.txt =====
+Proceedings of ICEMGD 2025 Symposium: Resilient Business Strategies in Global Markets
+DOI: 10.54254/2754-1169/2025.CAU27574
+
+Business Model and Future Prospects of POP MART: A Multifaceted Analysis
+
+Xinkai Zhou1*, Gangwei Qing2
+1 Shoreline Community College, Shoreline, USA
+2 Department of Business, Irvine Valley College, Irvine, USA
+*Corresponding Author. Email: 3231959235@qq.com
+
+Abstract
+POP MART has rapidly emerged as China's leading designer toy company, propelled by its proprietary intellectual property (IP) portfolio and a blind-box retail model that gamifies consumer behavior. Drawing on a mixed-methods approach integrating secondary data, industry reports, and fifteen semi-structured interviews, this study investigates three core questions: (1) how POP MART's business model creates and captures value; (2) the key success factors that sustain its competitive advantage; and (3) the strategic risks that may constrain its long-term growth. Findings indicate that POP MART leverages a vertically integrated IP ecosystem, omnichannel retail networks, and data-driven community engagement to transform purchase uncertainty into customer loyalty and repeat sales. Nevertheless, regulatory scrutiny and market saturation present growing challenges. The paper concludes with a strategic roadmap that emphasizes cautious overseas expansion, product diversification, and enhanced compliance capabilities. This study enriches existing research on gamified retailing and IP-based brand management and offers actionable insights for practitioners in emerging consumer markets.
+
+Keywords: POP MART, Blind Box Retail, Intellectual Property, Gamification, Consumer Behavior
+
+---
+
+1. Introduction
+The global designer toy industry has witnessed explosive growth over the past decade, with China emerging as one of the most vibrant markets. As of 2024, China's designer toy market reached a valuation of over CNY 30 billion, growing at a CAGR of approximately 32% between 2018 and 2023. This growth is driven by the rise of Generation Z consumers, who prioritize personalization, artistic expression, and emotional resonance in their purchases. Within this landscape, POP MART stands out as a pioneering force that has not only shaped consumer trends but also redefined retail strategies through the gamified blind-box model. POP MART secured its position as a market leader with a 2024 revenue of CNY 6.0 billion. While previous studies have explored impulse buying behaviors and IP monetization strategies, few have offered a holistic view of how business model components synergize to produce sustained value in this sector.
+
+This research addresses that gap by systematically analyzing POP MART's business model as a representative case. The central research questions are: (1) What structural characteristics differentiate POP MART's business model? (2) Which internal and external factors drive or impede its performance? (3) How can the company sustain competitive advantage amid mounting regulation? Methodologically, the study triangulates qualitative data from field interviews, corporate disclosures, and cross-database literature sourced from CNKI, VIP, Elsevier, and Engineering Village. The contribution is twofold: Theoretically, it enriches the understanding of gamified omnichannel retailing and IP-based brand ecosystems in emerging markets. Practically, it offers actionable recommendations for practitioners, investors, and policymakers seeking to navigate the complexities of China's dynamic consumer landscape.
+
+2. External environment analysis: a PEST-based perspective
+From a PEST (Political, Economic, Social and Technological) perspective, POP MART operates within a fast-evolving external environment shaped by regulatory, economic, social, and technological trends:
+
+Political factors present both constraints and opportunities. On one hand, increasing regulatory scrutiny has led to tighter controls on the blind-box business model, particularly regarding disclosure of probabilities and restrictions on marketing to minors [1]. On the other hand, favorable policies supporting intellectual property (IP) protection and cultural exports create new opportunities. China's improvement in IP laws, especially after joining international treaties like the Hague Agreement in 2022, has bolstered POP MART's legal standing in overseas markets [2].
+
+Economic factors exert a mixed influence. The post-COVID economic slowdown has pressured discretionary spending, making non-essential purchases like designer toys more vulnerable. However, this is counterbalanced by ongoing consumption upgrades among middle-class youth, who increasingly prioritize emotional satisfaction and symbolic consumption over functionality [3]. POP MART has capitalized on this trend by positioning its offerings as affordable luxuries.
+
+Social trends are highly favorable to POP MART's growth. The rise of subcultural circles and Z-generation values - such as self-expression, nostalgia, and aesthetic identity - have made collectibles a lifestyle symbol. Social platforms like Xiaohongshu and Douyin amplify these trends by turning consumption into public performance, fueling both FOMO (fear of missing out) and social capital exchange [4].
+
+Technological factors further enhance POP MART's market agility. The company has leveraged AI, big data, and cloud-based CRM systems to optimize inventory distribution, predict demand surges, and customize marketing. It uses facial recognition at some Robo Shops and deploys behavioral data from its app to inform limited-edition releases [5]. These innovations deepen customer intimacy while reinforcing product scarcity.
+
+In summary, these PEST factors explain both the opportunities and constraints shaping POP MART's strategic behavior and business adaptability in the rapidly evolving consumer market landscape.
+
+3. Company and industry context
+Table 1 outlines the key milestones that mark POP MART's evolution from a niche designer toy startup to a globally expanding brand through strategic IP creation, capital acquisition, and international market entry. It was founded in 2010 in Beijing. Initially positioned as a niche toy retailer, the company gained nationwide recognition in 2016 with the launch of its MOLLY blind-box series. By 2020, POP MART completed its IPO on the Hong Kong Stock Exchange, raising capital for global expansion. As of 2024, it operates over 350 flagship stores and 2,300 Robo Shop vending machines in China, with a growing footprint in international markets including South Korea, Japan, Singapore, and the United States.
+
+Table 1. Key milestones in POP MART's expansion [2, 3, 6-8]
+Year | Milestone | Strategic Significance
+2010 | Company founded | Entry into designer-toy segment
+2016 | Launch of MOLLY blind box | Iconic IP creation
+2020 | HKEX IPO | Capital infusion for globalization
+2023 | 70 overseas stores | International footprint
+
+The broader designer toy industry is also evolving rapidly. As of 2023, traditional toy manufacturers like LEGO and Bandai have introduced collectible figurine lines to capture market share. Fast-fashion brands such as MINISO have also entered the space, intensifying price and brand competition.
+
+POP MART's early-mover advantage, vertical integration, and consistent IP development have enabled it to stay ahead in a saturated and fast-changing market.
+
+4. Business model analysis
+POP MART's business model is anchored in three pillars: IP ownership, omnichannel retailing, and consumer gamification. However, beneath this structure lies a dynamic interplay of internal coordination, technological innovation, and strategic partnerships that sustain its competitive edge.
+
+4.1. Vertically integrated IP ecosystem
+Beyond simply creating original characters, POP MART has developed a complete IP value chain encompassing artist development, licensing, merchandising, and media adaptation. Through its artist incubation platform P.Lab, the company scouts emerging illustrators globally, co-develops new IPs, and provides a commercialization pathway through blind boxes and figurines [2]. Over 350 artists have participated in this program, enabling POP MART to maintain a steady pipeline of new content. IP monetization extends beyond retail channels. Strategic licensing deals with gaming, animation, and fashion brands (e.g., crossover collaborations with MINISO and Li-Ning) have increased IP lifespan and brand exposure [6]. This IP-centric model allows POP MART to maintain creative autonomy, reduce licensing costs, and cultivate emotional resonance with consumers. Companies that retain IP control are more agile in responding to shifting cultural narratives. POP MART exemplifies this through seasonal product releases aligned with pop culture events like Halloween or Chinese Valentine's Day.
+
+4.2. Omnichannel distribution architecture
+POP MART's omnichannel strategy fuses online and offline touchpoints into a seamless retail experience. As of 2024, the company operates more than 350 flagship stores, 2,300 unmanned Robo Shops, and a robust e-commerce presence across Tmall, JD.com, and its proprietary app [3]. These channels are supported by a centralized enterprise resource planning system that synchronizes inventory, customer behavior, and pricing decisions in real time [5].
+
+Robo Shops are a particularly innovative retail experiment combining vending machine convenience with gamified user interfaces that attract foot traffic in malls and transportation hubs. These machines account for nearly 40% of domestic sales and offer a low-cost, high-frequency retail model [7]. Meanwhile, online channels facilitate pre-orders, loyalty campaigns, and personalized recommendations using consumer preference data, enhancing customer lifetime value.
+
+POP MART's social commerce capabilities are also significant. Through livestreaming on Bilibili and Douyin, the company previews upcoming releases, builds hype, and collects consumer feedback. This integration of community and commerce reduces dependency on traditional advertising and lowers customer acquisition costs.
+
+4.3. Blind-box mechanics and gamified engagement
+At the heart of POP MART's appeal lies its blind-box mechanism, a retail innovation that transforms routine consumption into a game of chance. Figures are typically sold in sealed packaging with a randomized assortment of characters, including rare "hidden editions" (e.g., with 1:144 odds), which heighten the thrill of discovery. And this uncertainty activates reward-seeking neural circuits, reinforcing compulsive purchasing behavior.
+
+POP MART amplifies this effect through social virality. Platforms like Xiaohongshu are flooded with unboxing content, trading meetups, and collector rankings. Dedicated apps support secondary markets where users trade duplicates or seek specific editions, reinforcing a sense of community and ownership [1]. Offline fan events further blend social and commercial engagement, deepening emotional loyalty to the brand.
+
+This blend of chance, exclusivity, and community creates a feedback loop of anticipation and gratification. As Wang notes, POP MART's strategy exemplifies how consumer behavior engineering when executed ethically can drive sustained demand and fan-driven advocacy [6].
+
+5. Success factors and customer segmentation
+POP MART's rise is inseparable from its precise customer segmentation and ability to convert emotional needs into purchasing behavior. The brand's core consumers are urban Gen Z females aged 18-28, a group marked by high digital literacy, aesthetic sensitivity, and a desire for self-expression. These individuals often consider blind-box toys not merely as products, but as symbols of identity, social currency, and emotional comfort [4].
+
+Data from the POP MART app reveals that over 70% of repeat customers participate in community-driven activities, such as trading sessions or virtual exhibitions. This demonstrates that the value of the product extends beyond the object itself - it lies in narrative immersion, social interaction, and the thrill of completion [3]. For this demographic, collecting is not about utility, but about storytelling: each figure represents a mood, memory, or shared cultural reference.
+
+POP MART leverages behavioral segmentation to tailor marketing efforts. For instance, new releases often align with cultural festivals or internet memes that resonate with youth values. Characters such as "Labubu" evoke a rebellious cuteness that contrasts with traditional beauty standards, aligning with Gen Z's embrace of non-conformity [8].
+
+Moreover, the company's gamified loyalty program awards points for purchases, check-ins, and social sharing, which can be exchanged for exclusive items. This not only boosts user retention but also converts passive buyers into brand advocates. Offline activities such as pop-up museums, fan-designed exhibitions, and limited-run vending machines enhance real-world engagement and foster a sense of exclusivity.
+
+In sum, POP MART's success lies in its dual mastery of product and platform: it produces collectible art that resonates with subcultural emotions and supports it with a vibrant fan infrastructure that encourages long-term commitment and brand evangelism.
+
+User engagement extends beyond transactions. The company hosts offline trading events and supports digital fan groups that facilitate peer interaction, content creation, and identity formation. This community-driven model reduces customer acquisition costs and increases retention. Furthermore, loyalty programs and collectible incentives incentivize long-term engagement.
+
+6. Challenges and future strategies
+External Challenges: POP MART faces regulatory scrutiny over the potentially addictive nature of blind-box products. Authorities have begun to issue guidelines restricting marketing to minors and mandating probability disclosures. Additionally, its overseas expansion is hampered by IP enforcement discrepancies, logistics costs, and cultural differences in aesthetic preferences.
+
+Internal Vulnerabilities: Internally, the rapid expansion of SKUs strains design resources and quality control. The company also remains heavily reliant on a few star IPs, such as MOLLY and Labubu, which increases revenue concentration risk. Innovation fatigue and market saturation may erode brand novelty over time.
+
+Strategic Roadmap: To navigate these risks, the paper proposes a strategic roadmap emphasizing:
+- Controlled overseas expansion prioritizing Southeast Asian markets with cultural proximity.
+- Diversification into adult-oriented product lines to widen demographic appeal.
+- Institutionalizing compliance audits and ethical marketing practices.
+- Using data analytics to optimize limited-edition releases without fueling speculative behavior.
+
+7. Conclusion
+This study examined the business model and strategic trajectory of POP MART through an interdisciplinary lens that integrates intellectual property management, consumer behavior theory, and gamified retailing. The analysis reveals that POP MART's success is not accidental but rooted in a meticulously orchestrated system that blends vertically integrated IP creation, omnichannel retail infrastructure, and psychologically engaging blind-box mechanics.
+
+Through its proprietary IP ecosystem and artist incubation initiatives, POP MART retains creative autonomy and cultivates cultural relevance, allowing it to respond rapidly to aesthetic trends and youth subcultures. Its omnichannel model combining physical stores, vending machines, e-commerce, and social platforms supports seamless, data-driven engagement across the consumer journey. Furthermore, the gamified element of uncertainty embedded in blind-box sales has proven to be a powerful engine for repeat purchases, emotional investment, and viral community participation.
+
+However, this rapid growth also brings structural and ethical complexities. Externally, POP MART must navigate intensifying regulatory scrutiny, cultural variation in foreign markets, and macroeconomic uncertainty. Internally, overreliance on flagship IPs, SKU bloat, and innovation fatigue present sustainability risks. As such, the company's future hinges on its ability to balance novelty with responsibility and to evolve from a niche trendsetter into a globally resilient brand.
+
+Strategic recommendations include gradual overseas expansion with cultural localization, diversified product portfolios targeting adult and male consumers, and compliance systems that prioritize consumer well-being. POP MART serves as a model for how gamified retail and IP-based branding can thrive in emerging markets, but it also offers a cautionary tale on the limits of emotional consumption and trend dependency.
+
+Future research should continue to explore the long-term psychological effects of blind-box mechanics, cross-cultural fan behavior, and the regulatory implications of gamified consumer experiences.
+
+Sustainable growth will depend on the company's ability to balance innovation with responsibility. Controlled internationalization, diversified IP development, and compliance with evolving policy environments are essential to long-term resilience. More broadly, the POP MART case enriches understanding of how gamification, community engagement, and IP ecosystems can drive success in emerging consumer markets.
+
+Future research should leverage behavioral experiments and longitudinal data to further explore the welfare impacts of blind-box consumption, the evolution of fan communities, and cross-cultural differences in IP resonance. As gamified retailing continues to rise, POP MART offers a compelling blueprint for both opportunity and caution.
+
+References
+[1] Guo X. Research on the Business Model and Consumer Behavior of Bubble Mart. Adv Econ Manag Polit Sci. 2025; 186. https://doi.org/10.54254/2754-1169/2025.BL23685
+[2] Zhao Zhen. Study on IP Marketing Strategy of Blind Box. Wanfang Data, 2024. https://d.wanfangdata.com.cn/periodical/wjsj202406007
+[3] Fan Y. How Pop Mart Is a Major Player in the Market. Adv Econ Manag Polit Sci. 2023; 16. https://doi.org/10.54254/2754-1169/2023.16
+[4] Xinhua News. Pop Mart Gains Ground Among Gen Z. 2024.
+[5] Ma Yuyan. Marketing Strategies of POP MART. Cooperative Economy and Technology. 2022; (17): 74-75. https://d.wanfangdata.com.cn/periodical/hzjjykj202217028
+[6] Wang Z. A Case Study of POP MART Marketing Strategy. Adv Econ Manag Polit Sci. 2023; 20. https://doi.org/10.54254/2754-1169/2023.20/20230168
+[7] Financial Times. For Pop Mart, Tiny Blind Boxes Are Big Business. 2025. https://www.ft.com/content/cc083f49-90a5-4645-a039-0d1f88d2a0e4
+[8] Financial Times. Labubu: The Tiny Elf Doll Driving China's Most Valuable Toy Company. 2025.
+
+---
+版權聲明：©2025 The Authors. Open access article distributed under the terms of the Creative Commons Attribution License 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+
+===== 泡泡瑪特_2025年度業績公告_業務回顧.txt =====
+泡泡瑪特 2025 年度業績公告：業務回顧與管理層討論
+截至 2025 年 12 月 31 日止年度
+
+來源：泡泡瑪特國際集團有限公司（港股 9992）2025 年度業績公告，港交所披露易，2026 年 3 月 25 日
+網址：https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0325/2026032500285.pdf
+適用步驟：2 公司內部價值分析、6 選定市場並解決問題（亦可供 1 現狀與概述參考）
+金額單位：人民幣
+
+==================================================
+
+一、整體財務表現
+
+2025 年收入 371.20 億元，較 2024 年成長 184.7%；毛利 267.65 億元，成長 207.4%，毛利率由 2024 年的 66.8% 升至 72.1%。經營利潤 168.91 億元，成長 306.6%；年內利潤 130.12 億元，成長 293.3%。非國際財務報告準則經調整淨利 130.84 億元，經調整淨利率 35.2%（2024 年為 26.1%）。實際稅率 23.6%。
+
+==================================================
+
+二、IP 收入結構
+
+自有產品收入 367.88 億元，占總收入 99.1%。其中藝術家 IP 收入 334.06 億元，占 90.0%，成長 200.4%。
+
+各主要藝術家 IP 收入（占總收入比）：
+- THE MONSTERS（含 LABUBU）：141.61 億元（38.1%），成長 365.7%
+- SKULLPANDA：35.40 億元（9.5%）
+- CRYBABY：29.29 億元（7.9%）
+- MOLLY：28.97 億元（7.8%），2024 年為 20.93 億元
+- DIMOO：27.77 億元（7.5%）
+- 星星人（Twinkle Twinkle）：20.56 億元（5.5%），2024 年僅 1.21 億元
+- HIRONO 小野：17.35 億元（4.7%）
+- HACIPUPU：8.48 億元（2.3%），2024 年為 2.24 億元
+- 其他藝術家 IP：24.64 億元（6.7%）
+全年共有 17 個藝術家 IP 收入超過 1 億元。
+
+授權 IP 收入 33.82 億元（9.1%），成長 111.3%；公司表示多數授權 IP 已取得全球授權，合作對象涵蓋動漫、遊戲、電影與名人。外採及其他 3.32 億元（0.9%）。
+
+==================================================
+
+三、產品品類
+
+- 毛絨產品：187.08 億元（50.4%），成長 560.6%，首次成為收入最高的品類
+- 手辦：120.23 億元（32.4%），成長 73.3%
+- MEGA：19.16 億元（5.2%），成長 13.8%
+- 其他 IP 衍生品及其他：44.73 億元（12.0%），成長 182.1%
+
+==================================================
+
+四、地區收入
+
+2025 年起，公司依組織架構升級，將中國業務與海外業務分為兩個可呈報分部，分別向主要經營決策者匯報。海外業務指中國內地及港澳台以外的國家與地區。
+
+- 中國（含港澳台）：208.52 億元（56.2%），成長 134.6%
+- 亞太：80.11 億元（21.6%），成長 157.6%
+- 美洲：68.06 億元（18.3%），成長 748.4%
+- 歐洲及其他地區：14.51 億元（3.9%），成長 506.3%
+
+==================================================
+
+五、各地區通路收入
+
+1. 中國（208.52 億元）
+- 線下 114.21 億元（54.8%），成長 113.4%：零售店 100.75 億元（成長 119.0%）；機器人商店 13.46 億元（成長 79.3%）
+- 線上 85.22 億元（40.9%），成長 207.4%：泡泡瑪特抽盒機 34.24 億元（成長 207.4%）；天貓旗艦店 17.85 億元（成長 184.4%）；抖音 15.90 億元（成長 164.4%）；其他線上 17.24 億元（成長 301.6%）
+- 批發及其他 9.08 億元（4.3%），成長 19.0%，主要來自城市樂園的商品、門票與餐飲
+
+2. 亞太（80.11 億元）
+- 線下 44.14 億元（55.1%），成長 158.5%：零售店 43.19 億元；機器人商店 0.95 億元
+- 線上 30.53 億元（38.1%），成長 214.2%：自研 APP 及官網 14.58 億元（成長 378.6%）；Shopee 5.69 億元（成長 99.9%）；其他線上 10.26 億元
+- 批發及其他 5.44 億元（6.8%）
+
+3. 美洲（68.06 億元）
+- 線下 22.36 億元（32.8%），成長 488.9%：零售店 20.04 億元；機器人商店 2.32 億元
+- 線上 43.54 億元（64.0%），成長 1,094.9%：自研 APP 及官網 28.70 億元（成長 1,395.4%）；TikTok 10.40 億元（成長 865.9%）；其他線上 4.44 億元（成長 585.1%）
+- 批發及其他 2.17 億元（3.2%），成長 272.4%
+
+4. 歐洲及其他地區（14.51 億元）
+- 線下 8.73 億元（60.1%），成長 447.9%
+- 線上 5.05 億元（34.8%），成長 815.5%，其中自研 APP 及官網 3.16 億元
+- 批發及其他 0.73 億元（5.1%）
+
+==================================================
+
+六、門店與機器人商店
+
+截至 2025 年底，在全球 20 個國家經營 630 家門店（全年淨增 109 家），以及 2,637 台機器人商店（淨增 165 台）。
+- 中國：門店 445 家（中國內地 410 家、港澳台 35 家），2024 年底為 431 家；機器人商店 2,396 台
+- 亞太：門店 85 家（2024 年底 54 家）
+- 美洲：門店 64 家（2024 年底 22 家）
+- 歐洲及其他地區：門店 36 家（2024 年底 14 家）
+2025 年首次在德國、丹麥、加拿大與菲律賓開設門店，並在曼谷、上海、雪梨開設旗艦店。各通路合計覆蓋近 100 個國家和地區。
+
+各區域經營方針（公告原文要旨）：
+- 中國：聚焦門店升級，將零售場景轉為具故事性、藝術性與互動性的品牌體驗。
+- 亞太：加強在地精細化經營，推進旅遊零售策略，在知名旅遊地與機場開店，同時深入高密度住宅區與區域中心城市。
+- 美洲：處於拓展期，以美國為核心市場進行策略布局。
+- 歐洲：以品牌建設為主，進駐全球知名地標門店。
+
+==================================================
+
+七、會員與數位化
+
+- 中國內地累計註冊會員 7,258 萬人（2024 年底 4,608 萬人），全年新增 2,650 萬人
+- 會員貢獻銷售額占比 93.7%，會員復購率 55.7%
+- 自研 APP 與官網在全球推出門店購買、門店抽盒等線上線下整合功能，並把「抽盒機」玩法加入 APP 與官網
+
+==================================================
+
+八、成本與費用
+
+- 銷售成本 103.55 億元，成長 139.1%。其中商品成本 85.07 億元（2024 年 34.74 億元）；設計與授權費 9.51 億元（2024 年 5.07 億元）
+- 毛利率上升原因：海外銷售占比提高、柔性供應鏈策略、對供應商議價能力增強，以及集中向核心供應商採購
+- 銷售及分銷開支 80.82 億元，成長 121.4%，約占收入 21.8%（2024 年 28.0%）。其中物流費 17.79 億元（成長 280.3%）；佣金與平台費 14.38 億元（成長 134.1%）；銷售人員成本 13.23 億元；銷售人員由 5,267 人增至 8,685 人
+- 一般及行政開支 17.70 億元，成長 86.9%，約占收入 4.8%（2024 年 7.3%）；行政與設計研發人員由 1,435 人增至 2,194 人
+- 其他收入 1.50 億元，含政府補助 0.65 億元、授權費及服務收入 0.71 億元
+
+==================================================
+
+九、資產負債與營運資金
+
+- 存貨 54.73 億元（2024 年底 15.25 億元）；存貨周轉天數由 102 天增至 123 天，公司說明原因為海外銷售占比提高、運輸期較長，以及淨增 109 家門店
+- 貿易應收款 9.21 億元，周轉天數由 11 天降至 7 天
+- 貿易應付款 18.58 億元，周轉天數由 61 天降至 51 天
+- 現金及現金等價物 137.75 億元；無銀行借款，資產負債比率 29.4%
+- 資本開支 11.72 億元（2024 年 5.17 億元）
+- 公司未進行外匯對沖，表示匯率風險不重大
+- 員工總數 10,879 人；員工成本 22.52 億元
+
+==================================================
+
+十、供應鏈與新業務
+
+- 生產與供應：公告提到全球共有六個生產基地、柔性供應鏈，並計劃建立區域倉儲與供應鏈網絡（公司本身不擁有工廠，與代工夥伴合作）
+- 泡泡瑪特城市樂園（北京，2023 年 9 月開幕）：2025 年僅約三分之一區域開放；非親子家庭與非本地遊客各占一半以上；2025 年 4 月起設備升級，預計 2026 年暑期完成，並規劃擴建
+- 飾品品牌「popop」：在北京、上海開設首店
+- 甜品品牌 POP BAKERY：在中國城市舉辦 10 多場主題快閃
+- 2025 年 6 月以 2,000 萬新加坡元收購 Pop Mart South Asia 50% 股權
+
+==================================================
+
+十一、展望
+
+公司表示將持續投入自有 IP 孵化、擴大授權合作、拓展新品類、在地標位置開設更多線下門店、加強自研 APP 與官網，並持續發展城市樂園等以 IP 為核心的業務。
+
+
+===== 泡泡瑪特_2026中期業績公告_業務回顧.txt =====
+泡泡瑪特 2026 年中期業績公告：業務回顧與管理層討論
+截至 2026 年 6 月 30 日止六個月
+
+來源：泡泡瑪特國際集團有限公司（港股 9992）2026 年中期業績公告，港交所披露易，2026 年 8 月 20 日
+網址：https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0820/2026082000353.pdf
+適用步驟：2 公司內部價值分析、6 選定市場並解決問題（亦可供 1 現狀與概述、5 判斷公司問題參考）
+金額單位：人民幣；成長率均為與 2025 年上半年相比
+
+==================================================
+
+一、整體表現
+
+2026 年上半年收入 171.73 億元，成長 23.8%（2025 年上半年 138.76 億元）。公司擁有人應占利潤 50.38 億元；非國際財務報告準則經調整淨利 51.56 億元，經調整淨利率 30.0%（去年同期 33.9%）。
+
+==================================================
+
+二、IP 收入結構
+
+自有產品收入 170.61 億元，占 99.3%，成長 24.0%。藝術家 IP 合計 152.90 億元，占 89.0%，成長 25.0%。
+
+- THE MONSTERS：44.54 億元（占 26.0%），去年同期 48.14 億元，衰退
+- 星星人：26.50 億元，去年同期 3.89 億元，成長 580.6%，公司稱為成長最快的 IP
+- CRYBABY：16.33 億元（去年同期 12.18 億元）
+- DIMOO：16.19 億元（去年同期 11.05 億元）
+- SKULLPANDA：15.51 億元（去年同期 12.21 億元）
+- HIRONO 小野：10.09 億元（去年同期 7.28 億元）
+- MOLLY：9.01 億元，去年同期 13.57 億元，衰退
+- Zsiga：2.98 億元（去年同期 2.11 億元）
+- 其他藝術家 IP：11.74 億元
+共 11 個藝術家 IP 收入超過 1 億元。授權 IP 收入 17.71 億元，占 10.3%，成長 16.2%。
+
+==================================================
+
+三、產品品類
+
+- 毛絨產品：98.25 億元，占 57.2%，成長 60.0%
+- 手辦：51.93 億元，占 30.2%，成長 0.3%
+- 其他 IP 衍生品及其他：21.56 億元，占 12.6%，衰退 15.8%
+
+==================================================
+
+四、地區收入
+
+- 中國：122.01 億元，占 71.0%，成長 47.3%
+- 亞太：25.75 億元，占 15.0%，衰退 9.7%
+- 美洲：18.92 億元，占 11.0%，衰退 16.5%
+- 歐洲及其他地區：5.06 億元，占 3.0%，成長 5.9%
+
+==================================================
+
+五、各地區通路收入
+
+1. 中國
+- 線下 68.69 億元（成長 35.1%）：零售店 60.90 億元（成長 38.2%）；機器人商店 7.79 億元（成長 14.8%）
+- 線上 47.79 億元（成長 62.7%）：抽盒機 20.63 億元（成長 83.3%）；抖音 9.76 億元（成長 74.0%）；天貓旗艦店 9.01 億元（成長 37.1%）；其他線上 8.38 億元（成長 41.3%）
+- 批發及其他 5.53 億元（成長 111.7%），來自城市樂園、POP BAKERY、popop 飾品等新業務
+
+2. 亞太
+- 線下 17.73 億元（成長 16.2%）：零售店 17.16 億元；機器人商店 0.57 億元
+- 線上 6.44 億元（衰退 39.8%）：自研 APP 及官網 3.38 億元（成長 8.1%）；Shopee 1.07 億元（衰退 62.1%）；其他線上 1.99 億元（衰退 58.2%）
+- 批發 1.59 億元（衰退 38.0%）
+
+3. 美洲
+- 線下 10.07 億元（成長 19.5%）：零售店 9.03 億元（成長 22.5%）；機器人商店 1.04 億元（衰退 1.4%）
+- 線上 7.22 億元（衰退 45.6%）：自研 APP 及官網 4.91 億元（衰退 44.6%）；Amazon 1.68 億元（成長 34.6%）；其他線上 0.63 億元（衰退 80.1%）
+- 批發 1.63 億元（成長 69.4%）
+
+4. 歐洲及其他地區
+- 線下 4.14 億元（成長 49.8%）
+- 線上 0.68 億元（衰退 59.0%）
+- 批發 0.24 億元（衰退 33.9%）
+
+==================================================
+
+六、門店與機器人商店（2026 年 6 月 30 日）
+
+全球 676 家門店（上半年淨增 46 家）、2,827 台機器人商店（淨增 190 台）。
+- 中國：門店 455 家（中國內地 419 家、港澳台 36 家）；機器人商店 2,482 台
+- 亞太：門店 90 家
+- 美洲：門店 86 家（年初 64 家）
+- 歐洲及其他地區：門店 45 家
+
+==================================================
+
+七、會員
+
+- 全球累計註冊會員超過 1 億人
+- 中國內地註冊會員 8,244 萬人（2025 年底 7,258 萬人）
+- 中國內地會員貢獻銷售占比 92.9%，復購率 51.6%
+
+==================================================
+
+八、IP 經營與授權動態
+
+- THE MONSTERS／LABUBU：4 月推出 FIFA 世界盃 26 聯名商品；受邀參加世界盃開幕式（公司稱為首個受邀的中國原創 IP），並出現在閉幕式；推出「理髮店」系列；十週年全球巡展於巴黎、東京首站
+- 星星人：上半年推出「Crush On You」系列
+- CRYBABY：「Cry Me An Ocean」系列，並在新加坡海洋館舉辦活動
+- SKULLPANDA：推出 My Little Pony 聯名系列
+- HIRONO 小野：品牌門店進入英國與韓國
+- MOLLY：二十週年，於香港、上海、北京辦展，計劃海外巡展
+- 授權：多數授權 IP 已取得全球授權
+
+==================================================
+
+九、毛利率與費用
+
+- 毛利率 69.7%，去年同期 70.3%。公司說明原因：毛利較高的海外銷售占比下降，以及原物料採購成本上升
+- 銷售及分銷開支 39.31 億元，成長 23.1%。其中租賃相關 10.44 億元（成長 43.3%，因門店增加）；員工福利 8.17 億元（成長 45.7%），銷售人員由 6,219 人增至 9,734 人；運輸物流 6.45 億元（衰退 4.8%）
+- 一般及行政開支 9.27 億元，成長 20.3%
+- 匯兌損失 7.20 億元（去年同期為匯兌收益 1.20 億元）
+- 其他收入 3.03 億元，主要為政府補助 2.40 億元
+
+==================================================
+
+十、存貨與營運資金
+
+- 存貨 61.02 億元（2025 年底 54.73 億元），公司說明主要為海外擴張備貨
+- 存貨周轉天數 201 天（2025 年全年為 123 天）
+- 員工總數 12,056 人
+
+==================================================
+
+十一、海外衰退原因與展望（公司說明要旨）
+
+- 亞太：線上通路的外部流量紅利消退，策略由「規模擴張」轉為「精細化經營」，並減少合作平台。
+- 美洲：核心 IP 熱度回歸常態，線上通路的自然流量與獲客能力仍在建立中，將加強用戶經營。
+- 歐洲：發展在地化營運以及倉儲物流。
+- 展望重點：深化 IP 投入、全球通路擴張（旗艦店、零售店、機器人商店、APP 與官網）、供應鏈自動化與區域倉儲，以及城市樂園、POP BAKERY 等新業務。
+
+
+===== 泡泡瑪特_營運活動相關報導彙整.txt =====
+泡泡瑪特營運活動相關報導彙整：生產、物流、行銷、售後與組織
+第二章價值鏈分析引用來源重點
+
+說明：本檔彙整第二章價值鏈分析所引用的報導重點，依來源分段轉述，原文請見各段網址。
+適用步驟：2 公司內部價值分析、6 選定市場並解決問題
+
+==================================================
+
+一、生產外包與產能
+
+1. 經濟日報（2025 年 8 月），引述第一財經
+網址：https://udn.com/news/story/7333/8994440
+泡泡瑪特供應鏈中心總裁在 2025 年 8 月 20 日業績發布會上表示，以毛絨玩具為例，月產能已是前一年同期的十倍以上，約 3,000 萬隻。公司正在擴大產能以承接需求。
+
+2. 第二章價值鏈分析（作者整理）
+泡泡瑪特本身不擁有工廠，生產委由代工廠進行，品牌方負責設計規格、品管與產能協調。公仔高度仰賴手工，一隻約需兩、三百道工序。曾出現品質不一、Logo 錯印等問題。
+
+3. 新京報（2026 年 3 月 25 日）
+網址：https://m.bjnews.com.cn/detail/1774430105129383.html
+報導指出，2025 年毛利率由 66.8% 升至 72.1%，公司說明原因有二：海外銷售占比提高，以及柔性供應鏈落地、集中向核心供應商採購，提升議價能力、降低採購成本。
+
+==================================================
+
+二、出貨物流
+
+證券市場週刊（2026），經第二章價值鏈分析引用
+泡泡瑪特的物流由暢聯股份承運。暢聯為其服務的倉庫面積由約 600 平方公尺擴大到約 4.7 萬平方公尺，月均發貨量由十萬級成長到千萬級，單月峰值約 2,020 萬件。暢聯的國際運輸網絡涵蓋 40 多個國家、160 多個城市與 60 多條線路，可依時效與成本選擇空運或海運，並與 50 多家船公司及代理合作；自研倉儲管理系統（WMS）可與客戶系統對接，AEO 高級認證有助跨境通關。
+
+==================================================
+
+三、行銷與銷售
+
+1. 市象（2026），經第二章價值鏈分析引用
+泡泡瑪特以盲盒機制、隱藏款、限量發售與名人帶貨為行銷核心。中國市場通路涵蓋直營門市、機器人商店、天貓、京東、抖音直播與微信抽盒機；海外以直營門市、機器人商店與官方線上通路為主。海外拓展採「先 B2B 再 B2C」：先與當地通路商合作批發鋪貨，建立知名度後再轉為直營。
+
+==================================================
+
+四、售後服務與顧客關係
+
+香港01（2025）、工商時報（2024），經第二章價值鏈分析引用
+基本售後包括送達後十五天內申請售後、電子產品一年保固，以及品質問題或缺件可憑證補發。售後流程受到的批評包括須於線上辦理、部分換貨需寄回廠商鑑定。泡泡瑪特透過會員制度、會員社群與粉絲活動提高黏著度。（最新會員數據見 2026 中期業績公告檔案。）
+
+==================================================
+
+五、組織與基礎設施
+
+1. 澎湃新聞（2025 年 4 月 17 日）
+網址：https://www.thepaper.cn/newsDetail_forward_30660350
+泡泡瑪特啟動成立以來最大規模的組織架構調整：設立大中華、美洲、亞太、歐洲四大區域總部，由兩位聯席營運長分管；總部設置品牌、供應鏈、技術研發、IP 授權、資訊服務等十個中台部門，為各市場提供共用資源；財務法務、IP 產品、人事行政等核心部門由創辦人王寧直接管理。
+
+2. 界面新聞（2025 年 4 月）
+網址：https://m.jiemian.com/article/12609749.html
+報導泡泡瑪特密集設立海外區域總部。北美市場由中國派任副總裁，但營運、市場、通路、人資等高階主管皆為美國人。
+
+3. 虎嗅（2024 年 10 月）
+網址：https://m.huxiu.com/article/3670086.html
+報導指出泡泡瑪特海外業務沒有獨立的產品部門，IP 開發、產品設計與生產皆與國內共用集團同一個產品團隊。
+
+==================================================
+
+六、技術開發與採購
+
+1. 鍾文（2020）、廣角觀察（2024），經第二章價值鏈分析引用
+泡泡瑪特於 2020 年導入阿里雲的資料中台進行會員資料分析，而非自行建置；並建立產銷預測機制，各銷售終端每日回報需求，每月召開跨部門銷售營運會議。
+
+2. 工商時報（2024），經第二章價值鏈分析引用
+採購項目除原物料外，還包括向迪士尼、環球影城等取得的授權 IP。
