@@ -14,18 +14,36 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Baloo 2","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-header{position:relative;overflow:hidden;background:var(--teal);color:#fff;padding:28px 16px 0;
- background-image:radial-gradient(circle at 88% 20%,rgba(255,255,255,.22) 0 70px,transparent 71px),radial-gradient(circle at 76% 85%,rgba(255,216,77,.55) 0 38px,transparent 39px),radial-gradient(circle at 96% 78%,rgba(255,158,199,.6) 0 26px,transparent 27px),radial-gradient(circle at 63% 18%,rgba(127,220,200,.55) 0 18px,transparent 19px),radial-gradient(circle at 54% 70%,rgba(255,255,255,.18) 0 12px,transparent 13px)}
-header .in,main{max-width:1100px;margin:0 auto}
-h1{font:900 clamp(30px,5.5vw,50px)/1.05 "Baloo 2","Noto Sans TC",sans-serif;margin:0 0 8px;letter-spacing:.5px}
-h1 span{display:inline-block;background:#fff;color:var(--teal);border-radius:999px;padding:0 16px;margin-right:6px;transform:rotate(-3deg)}
-header p{margin:0;max-width:640px;opacity:.95}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
-nav button{background:rgba(255,255,255,.18);color:#fff;border:0;box-shadow:none;border-radius:18px 18px 0 0;min-height:48px;padding:0 20px;font-weight:700}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--teal);color:#fff;padding:26px 16px;display:flex;flex-direction:column;gap:22px;
+ background-image:radial-gradient(circle at 100% 96%,rgba(255,255,255,.2) 0 90px,transparent 91px),radial-gradient(circle at 18% 88%,rgba(255,216,77,.5) 0 26px,transparent 27px),radial-gradient(circle at 78% 72%,rgba(255,158,199,.6) 0 18px,transparent 19px),radial-gradient(circle at 92% 6%,rgba(255,255,255,.18) 0 34px,transparent 35px)}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1}
+.brand .pill{display:inline-block;background:#fff;color:var(--teal);border-radius:999px;padding:2px 14px;font:900 26px/1.1 "Baloo 2",sans-serif;transform:rotate(-4deg);margin-bottom:8px}
+.brand b{font:900 28px/1.1 "Baloo 2","Noto Sans TC",sans-serif}
+.brand small{font-size:16px;font-weight:700;opacity:.9}
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:transparent;color:#fff;border:0;box-shadow:none;border-radius:16px;min-height:48px;padding:0 14px;font-weight:700;font-size:16px;text-align:left}
+nav button:hover{background:rgba(255,255,255,.15)}
+nav button i{width:12px;height:12px;border-radius:50%;background:var(--d);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 nav button[aria-selected=true]{background:var(--bg);color:var(--teal)}
-main{padding:26px 16px 70px}
+.side-status{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.14);border-radius:18px;padding:10px}
+.side-status button{display:flex;gap:10px;align-items:center;background:transparent;box-shadow:none;color:#fff;padding:6px 8px;min-height:44px;border-radius:12px;text-align:left;font-weight:400}
+.side-status button:hover{background:rgba(255,255,255,.15)}
+.side-status b{display:block;font-size:14px}.side-status small{display:block;font-size:12px;opacity:.85}
+.side-note{margin:auto 0 0;font-size:13px;line-height:1.5;opacity:.9}
+main{padding:28px clamp(16px,3vw,40px) 70px;min-width:0}
+@media(max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;background-image:none;overflow:visible}
+ .brand{flex-direction:row;align-items:center;gap:6px}.brand .pill{font-size:16px;margin:0;padding:0 10px}.brand b{font-size:18px}.brand small{display:none}
+ nav{flex-direction:row;overflow-x:auto;flex:1;scrollbar-width:none}
+ nav button{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap;flex:none}
+ .side-note,.side-status{display:none}
+}
 section[hidden],[hidden]{display:none!important}
-.narrow{max-width:860px;margin:0 auto}
+.narrow{max-width:none}
+.formgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 32px;align-items:start}
+@media(max-width:1100px){.formgrid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 6px 0 var(--line)}
 .card+.card{margin-top:22px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -53,7 +71,7 @@ button:disabled{opacity:.5;cursor:wait}
 .status:empty{display:none}
 .banner{background:var(--c2);color:#231a24;padding:12px 18px;border-radius:999px;margin-bottom:18px;font-weight:700}
 .banner button{margin-left:8px;min-height:36px}
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:6px}
 .steps label{margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:var(--sc);color:#231a24;font-weight:400;cursor:pointer;line-height:1.35}
 .steps label b{display:block;font-size:15px}
 .steps label small{color:#4a3d49}
@@ -80,7 +98,6 @@ button:disabled{opacity:.5;cursor:wait}
 .prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
 details summary{cursor:pointer;font-weight:700}
-@media(max-width:600px){header{background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.18) 0 70px,transparent 71px)}}
 main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 .hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:center;padding:30px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding:22px}}
@@ -111,18 +128,20 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1><span>POP</span>泡泡瑪特 AI 策略分析</h1>
-  <p>七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，逐步完成從財報到長期策略的完整報告。</p>
-  <nav role="tablist">
-    <button role="tab" data-tab="home" aria-selected="true">首頁</button>
-    <button role="tab" data-tab="gen" aria-selected="false">分析設定</button>
-    <button role="tab" data-tab="report" aria-selected="false">分析報告</button>
-    <button role="tab" data-tab="lib" aria-selected="false">資料庫</button>
-    <button role="tab" data-tab="set" aria-selected="false">API 設定</button>
-    <button role="tab" data-tab="help" aria-selected="false">使用說明</button>
+<div class="app">
+<aside>
+  <div class="brand"><span class="pill">POP</span><b>泡泡瑪特</b><small>AI 策略分析</small></div>
+  <nav role="tablist" aria-orientation="vertical">
+    <button role="tab" data-tab="home" aria-selected="true"><i style="--d:var(--c1)"></i>首頁</button>
+    <button role="tab" data-tab="gen" aria-selected="false"><i style="--d:var(--c2)"></i>分析設定</button>
+    <button role="tab" data-tab="report" aria-selected="false"><i style="--d:var(--c3)"></i>分析報告</button>
+    <button role="tab" data-tab="lib" aria-selected="false"><i style="--d:var(--c4)"></i>資料庫</button>
+    <button role="tab" data-tab="set" aria-selected="false"><i style="--d:var(--c6)"></i>API 設定</button>
+    <button role="tab" data-tab="help" aria-selected="false"><i style="--d:var(--c7)"></i>使用說明</button>
   </nav>
-</div></header>
+  <div class="side-status" id="sideStatus"></div>
+  <p class="side-note">七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，從財報一路做到長期策略。</p>
+</aside>
 
 <main>
 <div id="needKey" class="banner" hidden>尚未設定 Gemini API Key。<button id="goSet" type="button">前往設定</button></div>
@@ -145,7 +164,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
   <div class="quick">
     <div class="card" style="--sc:var(--c1)"><span class="bubble">1</span><h3>填入 API Key</h3><p>到「API 設定」貼上自己的 Gemini API Key。Key 只存在你的瀏覽器，隨時可以更換。</p><button type="button" class="ghost" data-go="set">前往 API 設定</button></div>
     <div class="card" style="--sc:var(--c3)"><span class="bubble">2</span><h3>確認資料庫</h3><p>到「資料庫」確認參考資料都在，勾選每份資料要用在哪些步驟，需要時新增檔案。</p><button type="button" class="ghost" data-go="lib">前往資料庫</button></div>
-    <div class="card" style="--sc:var(--c5)"><span class="bubble">3</span><h3>開始分析</h3><p>在「分析設定」確認企業、年度與競爭者，按「開始分析」，結果會出現在「分析報告」。</p><button type="button" class="ghost" data-go="gen">前往分析設定</button></div>
+    <div class="card" style="--sc:var(--c5)"><span class="bubble">3</span><h3>開始分析</h3><p>在「分析設定」確認年度、競爭者與報告用途，按「開始分析」，結果會出現在「分析報告」。</p><button type="button" class="ghost" data-go="gen">前往分析設定</button></div>
   </div>
 
   <h2 style="margin:30px 0 12px">七個分析步驟</h2>
@@ -155,16 +174,26 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 
 <!-- 分析設定 -->
 <section id="tab-gen" hidden>
-  <form id="form" class="card narrow">
+  <form id="form" class="card formgrid">
+   <div>
     <h2>分析設定</h2>
-    <div class="two">
-      <div><label for="f_company">分析企業</label><input id="f_company" name="company" value="泡泡瑪特（Pop Mart，港股 9992）" required></div>
-      <div><label for="f_years">財報年度（3 年期）</label><input id="f_years" name="years" value="2023、2024、2025"></div>
-    </div>
+    <p class="note" style="margin-top:-6px">分析對象：泡泡瑪特（Pop Mart，港股 9992）</p>
+    <input type="hidden" name="company" value="泡泡瑪特（Pop Mart，港股 9992）">
+    <label for="f_years">財報年度 <small>（3 年期，每年更新一次即可）</small></label><input id="f_years" name="years" value="2023、2024、2025">
     <label for="f_cn">中國競爭者 <small>（以頓號或逗號分隔）</small></label><input id="f_cn" name="cnComp" value="52TOYS、TOP TOY、名創優品">
     <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko、Mattel、Hasbro">
+    <div class="two">
+      <div><label for="f_cur">財務數字幣別</label><select id="f_cur" name="currency">
+        <option>人民幣（年報原幣別）</option><option>美元（方便與美國競爭者比較）</option><option>原幣別並列，另附美元換算</option></select></div>
+      <div><label for="f_aud">報告用途</label><select id="f_aud" name="audience">
+        <option>課堂／個案研究報告</option><option>內部策略簡報</option><option>投資分析參考</option></select></div>
+    </div>
+    <label for="f_detail">詳細程度</label><select id="f_detail" name="detail">
+      <option>標準（每步約 1,500–2,500 字）</option><option>精簡（重點條列，每步約 800 字）</option><option>詳細（完整推導與表格，每步 3,000 字以上）</option></select>
     <label for="f_focus">分析重點／補充說明 <small>（選填）</small></label><textarea id="f_focus" name="focus" placeholder="例：著重 LABUBU 熱潮是否可持續、北美門市擴張"></textarea>
-    <h3>分析步驟</h3>
+   </div>
+   <div>
+    <h3 style="margin-top:0">分析步驟</h3>
     <div id="stepChecks" class="steps"></div>
     <label><input type="checkbox" id="f_chain" checked style="width:auto;margin-right:6px">把前面步驟的結果帶入後面步驟（建議開啟）</label>
     <label><input type="checkbox" id="f_strict" checked style="width:auto;margin-right:6px">只能根據資料庫內容回答（嚴格模式）</label>
@@ -179,6 +208,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
       <button type="button" class="ghost" id="toReport">查看分析報告</button>
     </div>
     <div class="status" id="genStatus"></div>
+   </div>
   </form>
 </section>
 
@@ -239,7 +269,8 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 
 <!-- 設定 -->
 <section id="tab-set" hidden>
-<div class="card narrow">
+<div class="grid">
+<div class="card">
   <h2>Gemini API 設定</h2>
   <label for="apiKey">API Key <small>（到 Google AI Studio 取得：aistudio.google.com/apikey）</small></label>
   <div class="row"><input id="apiKey" type="password" autocomplete="off" spellcheck="false"><button type="button" class="ghost" id="toggleKey">顯示</button></div>
@@ -267,7 +298,9 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <button type="button" class="danger" id="clearKey">清除 Key</button>
   </div>
   <div class="status" id="setStatus"></div>
-  <h2 style="margin-top:28px">GitHub 設定 <small style="font-size:14px;font-weight:400">（在網頁上管理資料時才需要）</small></h2>
+</div>
+<div class="card">
+  <h2>GitHub 設定 <small style="font-size:14px;font-weight:400">（在網頁上管理資料時才需要）</small></h2>
   <div class="two">
     <div><label for="ghRepo">Repo（帳號/名稱）</label><input id="ghRepo" placeholder="例：myname/popmart-ai" spellcheck="false"></div>
     <div><label for="ghBranch">分支</label><input id="ghBranch" value="main" spellcheck="false"></div>
@@ -283,10 +316,11 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
   <p class="note">權杖和 API Key 一樣只存在這台電腦的瀏覽器。建立方式：GitHub → Settings → Developer settings → Fine-grained tokens → 選這個 repo → Repository permissions 的 Contents 設為 Read and write。</p>
   <p class="note">API Key 只存在你的瀏覽器裡，直接送到 Google（generativelanguage.googleapis.com），程式碼中沒有寫死任何 Key。換 Key 時在這裡貼上新的再按「儲存設定」即可。</p>
 </div>
+</div>
 </section>
 <!-- 使用說明 -->
 <section id="tab-help" hidden>
-<div class="card narrow help">
+<div class="card help">
   <h2>使用說明</h2>
   <div class="row" id="helpNav" style="margin-bottom:8px">
     <button type="button" class="ghost" data-h="h-what">這是什麼</button>
@@ -332,7 +366,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 
   <h3 id="h-run">3. 執行分析</h3>
   <ol>
-    <li>到「分析設定」確認分析企業、財報年度、中美競爭者，有特別想著重的地方寫在「分析重點」。</li>
+    <li>到「分析設定」確認財報年度、中美競爭者、幣別、報告用途與詳細程度，有特別想著重的地方寫在「分析重點」。</li>
     <li>勾選要跑的步驟。第一次建議全部勾選。</li>
     <li>按「開始分析」，畫面會跳到「分析報告」並顯示進度。每一步約 30 到 90 秒。</li>
     <li>「總覽」看整份報告；點 1 到 7 的步驟分頁看單一步驟、重新執行。</li>
@@ -344,7 +378,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
   <h3 id="h-prompt">4. 修改提示詞</h3>
   <ul>
     <li>到「分析報告」點某個步驟分頁，展開「提示詞」即可修改。</li>
-    <li>可用變數：{company} 分析企業、{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{focus} 分析重點。</li>
+    <li>可用變數：{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{currency} 幣別、{audience} 報告用途、{detail} 詳細程度、{focus} 分析重點、{company} 企業名稱。</li>
     <li>參考資料、分析設定、前面步驟結果會自動附上，不需要寫在提示詞裡。</li>
     <li>「儲存提示詞」只存在這台電腦；「儲存提示詞到 GitHub」讓所有人都用新版本；「還原預設」回到內建版本。</li>
     <li>「分析設定」頁的「共通規則」是所有步驟共用的規則，例如嚴格模式的限制。</li>
@@ -370,6 +404,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 </section>
 
 </main>
+</div>
 
 <script>
 {
@@ -395,7 +430,7 @@ const cfg = {
   budget(){ return parseInt(ls.get('gm_budget') || '150000', 10) }
 };
 function setStatus(el, msg, kind){ el.textContent = msg || ''; el.className = 'status' + (kind ? ' ' + kind : '') }
-function refreshBanner(){ $('needKey').hidden = !!cfg.key(); if (typeof updateReady === 'function' && !$('tab-home').hidden) updateReady() }
+function refreshBanner(){ $('needKey').hidden = !!cfg.key(); if (typeof updateReady === 'function') updateReady() }
 
 function loadSettings(){
   $('apiKey').value = cfg.key();
@@ -539,7 +574,7 @@ function afterLoad(msg, kind){
   renderTable();
 }
 function showStoreHint(){
-  if (!$('tab-home').hidden) updateReady();
+  if (typeof updateReady === 'function') updateReady();
   const n = DATA.files.length;
   $('storeHint').textContent = n ? `參考資料：${n} 份（${DATA.src}）` : '尚未載入參考資料，請到「資料庫」分頁確認。';
 }
@@ -775,7 +810,7 @@ function fill(s, d){ return s.replace(/\{(\w+)\}/g, (m, k) => k in d ? (d[k] || 
 function buildStepPrompt(i, d, prev, ctx){
   let p = '';
   p += ctx.length ? `# 參考資料（共 ${ctx.length} 份）\n` + ctx.map(f => `\n<<<資料開始【${f.file}】${f.partial ? '（節錄）' : ''}>>>\n${f.text}\n<<<資料結束【${f.file}】>>>`).join('\n') + '\n\n' : '# 參考資料\n（本步驟沒有任何參考資料）\n\n';
-  p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.focus ? `分析重點：${d.focus}\n` : '');
+  p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.currency ? `財務數字幣別：${d.currency}\n` : '') + (d.audience ? `報告用途：${d.audience}（請依此調整用語與深度）\n` : '') + (d.detail ? `詳細程度：${d.detail}\n` : '') + (d.focus ? `分析重點：${d.focus}\n` : '');
   if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
   p += `\n# 任務\n` + fill(getPrompt('step' + i), d);
   return p;
@@ -866,7 +901,7 @@ function renderStepPage(i){
   $('page-step').innerHTML = `<div class="stephead" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><div><h3>${esc(STEPS[i].t)}</h3><small>${esc(STEPS[i].f)}</small></div></div>
   <details ${report?.steps[i] ? '' : 'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">提示詞${isCustom(k) ? '（已修改）' : '（預設）'}</summary>
     <textarea id="pEdit" aria-label="步驟 ${i + 1} 提示詞" style="margin-top:8px"></textarea>
-    <p class="note">可用變數：{company} 分析企業、{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{focus} 分析重點。參考資料、分析設定與前面步驟的結果會自動附在提示詞前面。</p>
+    <p class="note">可用變數：{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{currency} 幣別、{audience} 報告用途、{detail} 詳細程度、{focus} 分析重點、{company} 企業名稱。參考資料、分析設定與前面步驟的結果會自動附在提示詞前面。</p>
     <div class="row" style="margin-top:8px">
       <button type="button" class="ghost" id="pSave">儲存提示詞</button>
       <button type="button" class="ghost" id="pReset">還原預設</button>
@@ -970,7 +1005,7 @@ function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
   for (const s of ['home','gen','report','lib','set','help']) $('tab-' + s).hidden = s !== t;
   window.scrollTo(0, 0);
-  if (t === 'home') updateReady();
+  updateReady();
   
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
@@ -984,6 +1019,7 @@ function updateReady(){
     [DATA.files.length > 0, '參考資料', DATA.files.length ? DATA.files.length + ' 份已載入' : '尚未載入', 'lib'],
     [!!(report && Object.keys(report.steps).length), '分析報告', report ? Object.keys(report.steps).length + ' / 7 步完成' : '還沒有報告', 'report']
   ];
+  $('sideStatus').innerHTML = items.map(([ok, t, d, go]) => `<button type="button" data-go="${go}"><span class="dot ${ok ? 'ok' : ''}">${ok ? '✓' : '!'}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('');
   $('ready').innerHTML = '<li class="rt">準備狀態</li>' + items.map(([ok, t, d, go]) => `<li><span class="dot ${ok ? 'ok' : ''}">${ok ? '✓' : '!'}</span><span><b>${t}</b><small>${d}</small></span><button type="button" class="ghost" data-go="${go}">${ok ? '查看' : '前往'}</button></li>`).join('');
 }
 $('toReport').addEventListener('click', () => showTab('report'));
@@ -991,6 +1027,9 @@ $('toReport').addEventListener('click', () => showTab('report'));
 loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSiteData(); loadSitePrompts();
 if (!report) report = history()[0] || null; if (report) render();
 showTab('home');
+/* 記住分析設定 */
+try { const saved = JSON.parse(ls.get('gm_form') || '{}'); for (const [k, v] of Object.entries(saved)) { const el = $('form').elements[k]; if (el && el.type !== 'hidden') el.value = v } } catch (e) {}
+$('form').addEventListener('change', () => ls.set('gm_form', JSON.stringify(Object.fromEntries(new FormData($('form'))))));
 }
 </script>
 </body>
