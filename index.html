@@ -98,6 +98,8 @@ button:disabled{opacity:.5;cursor:wait}
 .prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
 details summary{cursor:pointer;font-weight:700}
+#out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
+#out .md li.sub{margin-left:22px;list-style-type:circle}
 .dview{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:860px){.dview{grid-template-columns:minmax(0,1fr)}}
 .flist{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:62vh;overflow:auto;padding-right:4px}
@@ -531,6 +533,18 @@ function friendly(status, m){
 /* ---------- 網站資料庫（data/ 資料夾） ---------- */
 const DATA = { files: [], src: '' };   // files: {file,title,steps:'all'|[n],text}
 const TEXT_EXT = /\.(txt|md|csv|tsv|json)$/i;
+/* 自動判斷編碼：UTF-8 → Big5（繁中 Excel 常見）→ GBK（簡中），避免讀成亂碼 */
+function decodeText(buf){
+  const u = new Uint8Array(buf);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u).replace(/^\uFEFF/, '') } catch (e) {}
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  let best = null, bad = Infinity;
+  for (const enc of ['big5', 'gbk']) {
+    try { const t = new TextDecoder(enc).decode(u); const n = (t.match(/\uFFFD/g) || []).length; if (n < bad) { best = t; bad = n } } catch (e) {}
+  }
+  return best ?? new TextDecoder().decode(u);
+}
 
 function stepsFromName(name){
   const base = name.split('/').pop();
@@ -561,7 +575,7 @@ async function loadSiteData(){
       try {
         const fr = await fetch('data/' + ent.file.split('/').map(encodeURIComponent).join('/'), { cache: 'no-cache' });
         if (!fr.ok) throw new Error('HTTP ' + fr.status);
-        files[idx] = { file: ent.file, title: ent.title || titleOf(ent.file), steps: ent.steps !== undefined ? normSteps(ent.steps) : stepsFromName(ent.file), text: await fr.text() };
+        files[idx] = { file: ent.file, title: ent.title || titleOf(ent.file), steps: ent.steps !== undefined ? normSteps(ent.steps) : stepsFromName(ent.file), text: decodeText(await fr.arrayBuffer()) };
       } catch (err) { bad.push(ent.file + '（' + err.message + '）') }
     }));
     DATA.files = files.filter(Boolean); DATA.src = '網站 data/ 資料夾';
@@ -586,7 +600,7 @@ async function loadPicked(fileList){
     const ent = man ? man.map(e => typeof e === 'string' ? { file: e } : e).find(e => e.file.normalize('NFC') === p || e.file.normalize('NFC') === nm) : null;
     if (man && !ent) continue;           // 有 manifest 時只用列在裡面的檔案
     if (/readme/i.test(f.name) && !ent) continue;
-    try { DATA.files.push({ file: p, title: ent?.title || titleOf(p), steps: ent?.steps !== undefined ? normSteps(ent.steps) : stepsFromName(p), text: await f.text() }) }
+    try { DATA.files.push({ file: p, title: ent?.title || titleOf(p), steps: ent?.steps !== undefined ? normSteps(ent.steps) : stepsFromName(p), text: decodeText(await f.arrayBuffer()) }) }
     catch (e) { skipped.push(f.name + '（無法讀取）') }
   }
   DATA.src = '本機選取的檔案（' + (man ? '依 manifest.json' : '依檔名判斷步驟') + '）';
@@ -654,7 +668,7 @@ $('addFiles').addEventListener('change', async e => {
     if (!TEXT_EXT.test(f.name)) { skipped.push(f.name); continue }
     const name = f.name.normalize('NFC').replace(/[\\/:*?"<>|]/g, '_');
     const buf = await f.arrayBuffer();
-    const entry = { file: name, title: titleOf(name), steps: stepsFromName(name), text: new TextDecoder().decode(buf), isNew: true, raw: toB64(buf) };
+    const entry = { file: name, title: titleOf(name), steps: stepsFromName(name), text: decodeText(buf), isNew: true, raw: toB64(new TextEncoder().encode(decodeText(buf))) };
     const at = DATA.files.findIndex(x => x.file === name);
     if (at >= 0) DATA.files[at] = entry; else DATA.files.push(entry);
     DATA.removed = DATA.removed.filter(x => x !== name);
@@ -892,6 +906,7 @@ function buildStepPrompt(i, d, prev, ctx){
   p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.currency ? `財務數字幣別：${d.currency}\n` : '') + (d.audience ? `報告用途：${d.audience}（請依此調整用語與深度）\n` : '') + (d.detail ? `詳細程度：${d.detail}\n` : '') + (d.focus ? `分析重點：${d.focus}\n` : '');
   if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
   p += `\n# 任務\n` + fill(getPrompt('step' + i), d);
+  p += `\n\n# 輸出格式規定\n只用標準 Markdown（標題、條列、表格、粗體）。不要使用 LaTeX 數學式（不要出現 $ 符號或 \\frac、\\sum 等指令），公式請用一般文字表示，例如「HHI = Σ(各家市占率²)」。不要使用 HTML 標籤（例如 <br>），表格儲存格內需要分行時改用「；」分隔。不要輸出 [cite] 之類的引用標記，出處一律用【檔名】。`;
   return p;
 }
 
@@ -904,32 +919,62 @@ async function callGemini(sys, prompt){
   });
   const c = r.candidates?.[0];
   if (!c) throw new Error('模型沒有回傳結果' + (r.promptFeedback?.blockReason ? '（被安全機制擋下：' + r.promptFeedback.blockReason + '）' : ''));
-  return { text: (c.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''), model, tokens: r.usageMetadata?.promptTokenCount };
+  return { text: cleanOutput((c.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('')), model, tokens: r.usageMetadata?.promptTokenCount };
 }
 
-/* 簡易 Markdown 轉 HTML（先跳脫再轉換） */
+/* 清理 AI 輸出中常見的雜訊：引用標記、LaTeX、HTML 標籤、亂碼字元 */
+function cleanOutput(t){
+  return String(t || '')
+    .replace(/\[cite_start\]|\[cite_end\]/g, '')
+    .replace(/\s?\[cite:\s*[\d,\s\-]+\]/g, '')
+    .replace(/[​-‍﻿�]/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, x) => '\n' + latex(x) + '\n')
+    .replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g, (_, a, b) => latex(a || b))
+    .replace(/\$([^$\n]{1,200}?)\$/g, (m, x) => /\\|\^|_|\{/.test(x) ? latex(x) : /^[\d.,%\s]+$/.test(x) ? x : m);
+}
+function latex(x){
+  const sup = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','n':'ⁿ','i':'ⁱ' };
+  let s = x;
+  for (let k = 0; k < 3; k++) s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\(?:text|mathrm|mathbf|operatorname|textbf)\{([^{}]*)\}/g, '$1');
+  return s.replace(/\\sum(?:_\{[^{}]*\})?(?:\^\{[^{}]*\})?/g, 'Σ').replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\div/g, '÷')
+    .replace(/\\approx/g, '≈').replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥').replace(/\\neq/g, '≠').replace(/\\pm/g, '±').replace(/\\%/g, '%')
+    .replace(/\\left|\\right|\\,|\;|\\!|\\quad/g, ' ').replace(/\^\{?([0-9ni])\}?/g, (_, d) => sup[d] || d).replace(/_\{([^{}]*)\}/g, '$1').replace(/_([A-Za-z0-9])/g, '$1')
+    .replace(/\\([A-Za-z]+)/g, '$1').replace(/[{}]/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+
+/* Markdown 轉 HTML（先跳脫再轉換） */
 function md(src){
-  const lines = esc(src).split('\n'); let h = '', list = null, tbl = [];
-  const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  const lines = esc(cleanOutput(src)).split('\n'); let h = '', list = null, tbl = [], code = null, quote = [];
+  const inl = s => s.replace(/\\([*_#|`~\[\]()-])/g, (_, c) => '&#' + c.charCodeAt(0) + ';').replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/&lt;\/?(?:b|strong)&gt;/gi, '').replace(/&lt;\/?(?:i|em|u|sup|sub|span|p|div)[^&]*?&gt;/gi, '')
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/__(.+?)__/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>').replace(/~~(.+?)~~/g, '<s>$1</s>')
+    .replace(/\*\*/g, '');
   const flushL = () => { if (list) { h += `</${list}>`; list = null } };
+  const flushQ = () => { if (quote.length) { h += `<blockquote>${quote.map(inl).join('<br>')}</blockquote>`; quote = [] } };
   const flushT = () => {
     if (!tbl.length) return;
-    const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split('|').map(c => inl(c.trim())));
+    const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inl(c.trim())));
+    const n = Math.max(...rows.map(r => r.length));
     h += '<div class="scroll"><table><thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
-      rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+      rows.slice(1).map(r => '<tr>' + r.concat(Array(n - r.length).fill('')).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
     tbl = [];
   };
   for (const l of lines) {
-    if (/^\s*\|.*\|\s*$/.test(l)) { flushL(); tbl.push(l.trim()); continue } else flushT();
+    if (code !== null) { if (/^\s*```/.test(l)) { h += `<pre class="vpre">${code}</pre>`; code = null } else code += l + '\n'; continue }
+    if (/^\s*```/.test(l)) { flushL(); flushT(); flushQ(); code = ''; continue }
+    if (/^\s*\|.*\|\s*$/.test(l)) { flushL(); flushQ(); tbl.push(l.trim()); continue } else flushT();
     let m;
-    if (m = l.match(/^(#{1,6})\s+(.*)/)) { flushL(); const n = Math.min(m[1].length + 1, 4); h += `<h${n}>${inl(m[2])}</h${n}>` }
-    else if (m = l.match(/^\s*[-*]\s+(.*)/)) { if (list !== 'ul') { flushL(); h += '<ul>'; list = 'ul' } h += `<li>${inl(m[1])}</li>` }
-    else if (m = l.match(/^\s*\d+[.)]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li>${inl(m[1])}</li>` }
+    if (m = l.match(/^\s*&gt;\s?(.*)/)) { flushL(); quote.push(m[1]); continue } else flushQ();
+    if (m = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/)) { flushL(); const n = Math.min(m[1].length + 1, 5); h += `<h${n}>${inl(m[2])}</h${n}>` }
+    else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flushL(); h += '<hr>' }
+    else if (m = l.match(/^(\s*)[-*+•]\s+(.*)/)) { if (list !== 'ul') { flushL(); h += '<ul>'; list = 'ul' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
+    else if (m = l.match(/^(\s*)\d+[.)、]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
     else if (/^\s*$/.test(l)) flushL();
-    else if (/^-{3,}$/.test(l.trim())) { flushL(); h += '<hr>' }
     else { flushL(); h += `<p>${inl(l)}</p>` }
   }
-  flushL(); flushT(); return h;
+  if (code !== null) h += `<pre class="vpre">${code}</pre>`;
+  flushL(); flushT(); flushQ(); return h;
 }
 
 /* ---------- 報告狀態與顯示 ---------- */
@@ -1015,7 +1060,7 @@ function renderStepPage(i){
 
 function fullText(){
   if (!report) return '';
-  return `# ${report.input.company} 企業策略分析報告\n\n` + Object.keys(report.steps).map(Number).sort((a, b) => a - b).map(i => report.steps[i].text).join('\n\n---\n\n');
+  return `# ${report.input.company} 企業策略分析報告\n\n` + Object.keys(report.steps).map(Number).sort((a, b) => a - b).map(i => cleanOutput(report.steps[i].text)).join('\n\n---\n\n');
 }
 function history(){ try { return JSON.parse(ls.get('gm_reports') || '[]') } catch (e) { return [] } }
 function saveReport(){
