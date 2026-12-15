@@ -98,6 +98,35 @@ button:disabled{opacity:.5;cursor:wait}
 .prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
 details summary{cursor:pointer;font-weight:700}
+/* ---- 版面統一 ---- */
+.brand .pill{font-size:22px;padding:2px 14px}
+.note{font-size:14px}.hint{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}
+#out .md{font-size:16px;line-height:1.75}
+#out .md p,#out .md li{font-size:16px}
+#out .md h2{font-size:22px}#out .md h3{font-size:19px}#out .md h4,#out .md h5{font-size:17px;color:var(--ink)}
+#out .md table,#out .md td,#out .md th{font-size:14px}
+.cites{font-size:13px;color:var(--mute)}.cites strong{font-weight:700}.cites ul{margin:6px 0 0;padding-left:20px}.cites li{margin:2px 0}
+.meta{font-size:13px;color:var(--mute)}
+.tabbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;padding:12px;margin:14px 0 18px;border:2px solid var(--line);border-radius:22px;background:var(--soft)}
+@media(max-width:1000px){.tabbox{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#stepTabs button{display:flex;align-items:center;gap:10px;min-height:64px;height:100%;width:100%;padding:8px 12px;font-size:14px;line-height:1.35;text-align:left;background:var(--sc,var(--card));color:#231a24;border:2px solid transparent;border-radius:16px;box-shadow:none;transform:none}
+#stepTabs button[data-page=all]{background:var(--card);color:var(--ink)}
+#stepTabs button[aria-selected=true]{border-color:var(--teal);box-shadow:0 3px 0 var(--teal)}
+#stepTabs .done{color:#1d7a5f}
+#stepTabs .bubble{width:28px;height:28px;font-size:13px}
+.summary{border:2px solid var(--teal);border-radius:22px;padding:18px 20px;margin:4px 0 26px;background:var(--card)}
+.summary .md{margin-top:6px}
+.steps{grid-auto-rows:1fr}.steps label{height:100%}
+.flow{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:1fr}
+.gtitle{font-size:28px;margin:32px 0 14px}
+.guide{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.guide li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--sc);color:#231a24;border-radius:24px;padding:18px 22px}
+.guide h3{font-size:21px;margin:0 0 4px}.guide p{margin:0;font-size:17px;line-height:1.65}
+.guide a{color:#a0001b;font-weight:700}
+.gnum{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;font:900 26px/1 "Baloo 2",sans-serif}
+.guide button{background:#fff;color:#231a24;box-shadow:none;border:2px solid #fff;white-space:nowrap}
+@media(max-width:760px){.guide li{grid-template-columns:auto minmax(0,1fr)}.guide button{grid-column:1/-1;justify-self:start}}
+
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
 .stats div{background:var(--soft);border-radius:16px;padding:10px 14px}.stats small{display:block;color:var(--mute);font-size:13px}.stats b{font-size:22px}
 .stats .wide{grid-column:1/-1}
@@ -156,7 +185,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 <body>
 <div class="app">
 <aside>
-  <div class="brand"><span class="pill">POP</span><b>泡泡瑪特</b><small>AI 策略分析</small></div>
+  <div class="brand"><span class="pill">POP MART</span><b>泡泡瑪特</b><small>AI 策略分析</small></div>
   <nav role="tablist" aria-orientation="vertical">
     <button role="tab" data-tab="home" aria-selected="true"><i style="--d:var(--c1)"></i>首頁</button>
     <button role="tab" data-tab="gen" aria-selected="false"><i style="--d:var(--c2)"></i>分析設定</button>
@@ -187,12 +216,15 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <ul class="ready" id="ready" aria-label="準備狀態"></ul>
   </div>
 
-  <h2 style="margin:30px 0 12px">三步驟開始</h2>
-  <div class="quick">
-    <div class="card" style="--sc:var(--c1)"><span class="bubble">1</span><h3>填入 API Key</h3><p>到「API 設定」貼上自己的 Gemini API Key。Key 只存在你的瀏覽器，隨時可以更換。</p><button type="button" class="ghost" data-go="set">前往 API 設定</button></div>
-    <div class="card" style="--sc:var(--c3)"><span class="bubble">2</span><h3>確認資料庫</h3><p>到「資料庫」確認參考資料都在，勾選每份資料要用在哪些步驟，需要時新增檔案。</p><button type="button" class="ghost" data-go="lib">前往資料庫</button></div>
-    <div class="card" style="--sc:var(--c5)"><span class="bubble">3</span><h3>開始分析</h3><p>在「分析設定」確認年度、競爭者與報告用途，按「開始分析」，結果會出現在「分析報告」。</p><button type="button" class="ghost" data-go="gen">前往分析設定</button></div>
-  </div>
+  <h2 class="gtitle">新手上路：第一次使用請照這五步</h2>
+  <ol class="guide">
+    <li style="--sc:var(--c1)"><span class="gnum">1</span><div><h3>申請並填入 Gemini API Key</h3><p>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 按「Create API key」複製金鑰，回到本網站「API 設定」貼上，按「測試連線」再按「儲存設定」。每個人用自己的 Key。</p></div><button type="button" data-go="set">前往 API 設定</button></li>
+    <li style="--sc:var(--c2)"><span class="gnum">2</span><div><h3>確認資料庫的資料</h3><p>到「資料庫」看看參考資料是否齊全，點檔名可直接檢視內容。AI 只會根據這些資料分析，缺資料的地方報告會註明。</p></div><button type="button" data-go="lib">前往資料庫</button></li>
+    <li style="--sc:var(--c3)"><span class="gnum">3</span><div><h3>填寫分析設定</h3><p>到「分析設定」確認財報年度、競爭者（預設 TOP TOY 與 Funko）、幣別、報告用途與詳細程度。第一次使用維持預設、七個步驟全部勾選即可。</p></div><button type="button" data-go="gen">前往分析設定</button></li>
+    <li style="--sc:var(--c4)"><span class="gnum">4</span><div><h3>按「開始分析」並等待</h3><p>每一步約 30–90 秒，七步大約 5–10 分鐘。遇到 Google 忙碌時網頁會自動重試，畫面會顯示倒數，不用重新整理。</p></div></li>
+    <li style="--sc:var(--c5)"><span class="gnum">5</span><div><h3>查看、修改與下載報告</h3><p>「分析報告」的總覽最上方是總決策摘要，下面是七個步驟的完整內容。點步驟框可單獨重跑或修改提示詞，最後按「下載 .md」或「複製全文」。</p></div><button type="button" data-go="report">前往分析報告</button></li>
+  </ol>
+  <p class="note">更詳細的說明與常見問題請看 <button type="button" class="linkbtn" data-go="help">使用說明</button>。</p>
 
   <h2 style="margin:30px 0 12px">七個分析步驟</h2>
   <div class="flow" id="flow"></div>
@@ -207,8 +239,9 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <p class="note" style="margin-top:-6px">分析對象：泡泡瑪特（Pop Mart，港股 9992）</p>
     <input type="hidden" name="company" value="泡泡瑪特（Pop Mart，港股 9992）">
     <label for="f_years">財報年度 <small>（3 年期，每年更新一次即可）</small></label><input id="f_years" name="years" value="2023、2024、2025">
-    <label for="f_cn">中國競爭者 <small>（以頓號或逗號分隔）</small></label><input id="f_cn" name="cnComp" value="TOP TOY">
+    <label for="f_cn">中國競爭者</label><input id="f_cn" name="cnComp" value="TOP TOY">
     <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko">
+    <p class="note hint">※ 預設競爭者為 TOP TOY（中國）與 Funko（美國），請確認資料庫有這兩家的資料。若要新增或更換競爭者（多家請用頓號分隔），需先到「資料庫」自行新增該競爭者的資料，否則 AI 沒有資料可以分析。</p>
     <div class="two">
       <div><label for="f_cur">財務數字幣別</label><select id="f_cur" name="currency">
         <option>人民幣（年報原幣別）</option><option>美元（方便與美國競爭者比較）</option><option>原幣別並列，另附美元換算</option></select></div>
@@ -252,7 +285,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     </div>
     <div class="row" id="runBar" hidden><div class="prog" style="flex:1"><i id="genProg"></i></div><button type="button" class="ghost" id="stopBtn">停止</button></div>
     <div class="status" id="repStatus"></div>
-    <div class="row" id="stepTabs" role="tablist" style="margin:12px 0;gap:4px"></div>
+    <div class="tabbox" id="stepTabs" role="tablist"></div>
     <div id="page-all"><div id="result"><p class="empty">還沒有報告。到「分析設定」按「開始分析」，或點上方的步驟分頁單獨執行、修改提示詞。</p></div></div>
     <div id="page-step" hidden></div>
   </div>
@@ -373,6 +406,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <button type="button" class="ghost" data-h="h-what">這是什麼</button>
     <button type="button" class="ghost" data-h="h-key">API Key</button>
     <button type="button" class="ghost" data-h="h-data">準備資料</button>
+    <button type="button" class="ghost" data-h="h-setting">分析設定</button>
     <button type="button" class="ghost" data-h="h-run">執行分析</button>
     <button type="button" class="ghost" data-h="h-prompt">修改提示詞</button>
     <button type="button" class="ghost" data-h="h-gh">GitHub 與發布</button>
@@ -402,28 +436,46 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
   <p><b>每一步建議的資料：</b></p>
   <div class="scroll"><table class="htbl">
     <tr><th>步驟</th><th>建議資料</th></tr>
-    <tr><td>1 現狀與概述</td><td>泡泡瑪特近三年年報／中期報告的財務摘要、分地區營收</td></tr>
-    <tr><td>2 內部價值</td><td>業務說明、IP 清單與營收、門市與機器人商店數、會員數、新聞稿</td></tr>
-    <tr><td>3 市場環境</td><td>中美潮玩市場規模與各品牌市占率、政策法規與消費趨勢</td></tr>
-    <tr><td>4 競爭者</td><td>52TOYS、TOP TOY、名創優品、Funko、Mattel、Hasbro 的財報摘要或介紹</td></tr>
-    <tr><td>5–6 問題與市場</td><td>通常沿用前面的資料；可補充新聞、分析師評論</td></tr>
-    <tr><td>7 長期建議</td><td>產業預測報告（市場規模預測、年複合成長率）</td></tr>
+    <tr><td>1 企業現況經營全景評估</td><td>泡泡瑪特近三年年報／中期報告的財務摘要、分地區營收</td></tr>
+    <tr><td>2 企業核心資源盤點與價值創新能力</td><td>業務說明、IP 清單與營收、門市與機器人商店數、會員數、新聞稿</td></tr>
+    <tr><td>3 全球市場環境及產業發展判斷</td><td>中美潮玩市場規模與各品牌市占率、政策法規與消費趨勢</td></tr>
+    <tr><td>4 國內及海外市場競爭與相對優勢</td><td>TOP TOY（中國）與 Funko（美國）的財報摘要或介紹</td></tr>
+    <tr><td>5 企業現況問題識別與策略瓶頸診斷、6 目標市場選定與策略解決方案設計</td><td>通常沿用前面的資料；可補充新聞、分析師評論</td></tr>
+    <tr><td>7 企業發展藍圖與長期成長策略</td><td>產業預測報告（市場規模預測、年複合成長率）</td></tr>
   </table></div>
   <p>「資料庫」分頁最上方可以檢視每份資料的內容：左邊搜尋、點選檔案，右邊顯示內容（CSV 會變成表格），確認 AI 會拿到什麼資料。</p>
   <p>在「資料庫」分頁可以新增檔案、勾選每份資料要用在哪些步驟（勾「共用」代表七步都用）、移除不要的資料，最後按「儲存到 GitHub」。</p>
 
-  <h3 id="h-run">3. 執行分析</h3>
+  <h3 id="h-setting">3. 分析設定說明</h3>
+  <div class="scroll"><table class="htbl">
+    <tr><th>欄位</th><th>說明</th></tr>
+    <tr><td>分析對象</td><td>固定為泡泡瑪特（Pop Mart，港股 9992），不需填寫。</td></tr>
+    <tr><td>財報年度</td><td>要比較的三個年度，例如「2023、2024、2025」。每年新財報出來後更新一次即可，並記得在資料庫補上該年度的財報資料。</td></tr>
+    <tr><td>中國競爭者</td><td>預設 TOP TOY。若要新增或更換，多家請用頓號分隔，並<b>先到「資料庫」新增該競爭者的資料</b>，否則 AI 沒有資料可分析。</td></tr>
+    <tr><td>美國競爭者</td><td>預設 Funko。新增或更換的規則同上。</td></tr>
+    <tr><td>財務數字幣別</td><td>人民幣（年報原幣別）、美元（方便與美國競爭者比較），或兩者並列。</td></tr>
+    <tr><td>報告用途</td><td>課堂／個案研究、內部策略簡報、投資分析參考。AI 會依用途調整用語與深度。</td></tr>
+    <tr><td>詳細程度</td><td>精簡（約 800 字／步）、標準（1,500–2,500 字／步）、詳細（3,000 字以上／步）。</td></tr>
+    <tr><td>分析重點</td><td>選填。想特別著重的議題，例如「LABUBU 熱潮是否可持續」「北美門市擴張」。</td></tr>
+    <tr><td>分析步驟</td><td>勾選要執行的步驟。第一次建議全選；之後可只勾要重跑的步驟。</td></tr>
+    <tr><td>帶入前面步驟結果</td><td>建議開啟。第 5–7 步需要前面步驟的結論才能判斷問題與提出策略。</td></tr>
+    <tr><td>嚴格模式</td><td>開啟時 AI 只能使用資料庫內容，找不到會寫「資料庫中沒有相關資料」。</td></tr>
+    <tr><td>共通規則</td><td>所有步驟共用的系統提示詞，進階使用者才需要修改。</td></tr>
+  </table></div>
+  <p>網頁會記住你上次填的設定，下次打開不用重填。</p>
+
+  <h3 id="h-run">4. 執行分析</h3>
   <ol>
-    <li>到「分析設定」確認財報年度、中美競爭者、幣別、報告用途與詳細程度，有特別想著重的地方寫在「分析重點」。</li>
+    <li>到「分析設定」確認各欄位（說明見上一節）。</li>
     <li>勾選要跑的步驟。第一次建議全部勾選。</li>
     <li>按「開始分析」，畫面會跳到「分析報告」並顯示進度。每一步約 30 到 90 秒。</li>
-    <li>「總覽」看整份報告；點 1 到 7 的步驟分頁看單一步驟、重新執行。</li>
+    <li>「總覽」最上方是<b>總決策摘要</b>（七步完成後自動產生，也可按「重新產生摘要」），下面是整份報告；點 1 到 7 的步驟框看單一步驟、重新執行。</li>
     <li>每一步下方會列出送了哪些資料、哪些有被引用。若出現「沒有任何參考資料」的提醒，代表資料庫缺這一步的資料。</li>
     <li>按「下載 .md」或「複製全文」帶走報告；最近 5 份報告會保留在「歷史報告」。</li>
   </ol>
   <p><b>兩個選項：</b>「把前面步驟的結果帶入後面步驟」建議保持開啟；「嚴格模式」開啟時 AI 只能用資料庫的內容，找不到會直接寫「資料庫中沒有相關資料」。</p>
 
-  <h3 id="h-prompt">4. 修改提示詞</h3>
+  <h3 id="h-prompt">5. 修改提示詞</h3>
   <ul>
     <li>到「分析報告」點某個步驟分頁，展開「提示詞」即可修改。</li>
     <li>可用變數：{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{currency} 幣別、{audience} 報告用途、{detail} 詳細程度、{focus} 分析重點、{company} 企業名稱。</li>
@@ -432,7 +484,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <li>「分析設定」頁的「共通規則」是所有步驟共用的規則，例如嚴格模式的限制。</li>
   </ul>
 
-  <h3 id="h-gh">5. GitHub 與發布</h3>
+  <h3 id="h-gh">6. GitHub 與發布</h3>
   <p>網站放在 GitHub Pages 上，資料和提示詞都存在 repo 裡。要在網頁上修改資料或提示詞時，需要一組 GitHub 權杖：</p>
   <ol>
     <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。</li>
@@ -860,47 +912,47 @@ function contextFor(i, d){
 
 /* ---------- 泡泡瑪特七步驟分析 ---------- */
 const STEPS = [
-  { t: '現狀與概述', f: '中、美財務報表 3 年期',
+  { t: '企業現況經營全景評估', f: '中、美財務報表 3 年期',
     k: ["營收","收入","毛利","淨利","利潤","財務","年度","中國","美國","海外","地區","現金","存貨"],
-    p: `整理公司現狀與概述：
+    p: `進行企業現況經營全景評估：
 - 公司簡介、商業模式、主要 IP 與產品線、營收來源結構（依地區、通路、IP）。
 - 依 {years} 三年度財報，分別整理「中國（含港澳台）」與「美國／海外」的財務表現：營收、毛利率、營業利益、淨利、存貨、現金流，以及年增率。用表格呈現（列：指標；欄：年度×地區）。
 - 計算並解讀關鍵比率（毛利率、淨利率、存貨週轉、海外營收占比）。
 - 總結三年趨勢與重點觀察。` },
-  { t: '公司內部價值分析', f: '價值鏈、VRIO、競爭優勢四大基石、產品生命週期',
+  { t: '企業核心資源盤點與價值創新能力', f: '價值鏈、VRIO、競爭優勢四大基石、產品生命週期',
     k: ["價值鏈","IP","設計師","供應鏈","門市","機器人","會員","品牌","生命週期","LABUBU","MOLLY","SKULLPANDA","產品"],
-    p: `進行公司內部價值分析：
+    p: `進行企業核心資源盤點與價值創新能力分析：
 - 價值鏈分析：主要活動（進料、生產、出貨、行銷銷售、服務）與支援活動（基礎設施、人資、技術、採購），指出創造價值與成本的關鍵環節。
 - VRIO：列出主要資源與能力（IP、設計師生態、通路、會員、供應鏈、品牌），逐一判斷 V／R／I／O，並得出競爭意涵（競爭劣勢／均勢／暫時優勢／持續優勢），用表格。
 - 競爭優勢四大基石：效率、品質、創新、顧客回應，逐項評估並舉證。
 - 產品生命週期：主要 IP（如 LABUBU、MOLLY、SKULLPANDA 等）各自位於導入／成長／成熟／衰退哪一期，並說明依據。` },
-  { t: '國內及海外市場環境分析', f: 'CR、HHI、鑽石模型、PESTEL',
+  { t: '全球市場環境及產業發展判斷', f: 'CR、HHI、鑽石模型、PESTEL',
     k: ["市占","市場份額","市場規模","集中","CR","HHI","政策","法規","經濟","消費","社會","科技","環境","政府","產業"],
     p: `分別針對中國市場與美國市場進行環境分析：
 - 產業集中度：以參考資料中的市占率資料計算 CR4（或 CR5、CR8）與 HHI，列出計算過程與市占率表，判斷市場結構（寡占／壟斷性競爭等）。若缺少市占率資料，請說明缺哪些。
 - 鑽石模型：生產要素、需求條件、相關與支援產業、企業策略結構與同業競爭，以及機會與政府，分中、美兩地比較。
 - PESTEL：政治、經濟、社會、科技、環境、法律，分中、美兩地用表格呈現，標註對公司的影響（正／負）。` },
-  { t: '中美競爭者分析', f: 'VRIO、價值曲線',
-    k: ["競爭","對手","52TOYS","TOP TOY","名創","Funko","Mattel","Hasbro","價格","定位","通路"],
+  { t: '國內及海外市場競爭與相對優勢', f: 'VRIO、價值曲線',
+    k: ["競爭","對手","TOP TOY","TOPTOY","Funko","價格","定位","通路"],
     p: `進行競爭者分析：
 - 中國競爭者：{cnComp}；美國競爭者：{usComp}。
 - 對每一位競爭者做 VRIO（與本公司比較），用表格。
 - 價值曲線（策略草圖）：選定 6–10 個顧客重視的競爭因素（如價格、IP 豐富度、盲盒體驗、收藏性、通路覆蓋、會員經營、品牌形象、聯名），為本公司與各競爭者打 1–5 分，用表格呈現，並說明本公司差異化在哪裡、哪裡可「消除／減少／提升／創造」。` },
-  { t: '判斷公司問題', f: '公司本身、美國、中國',
+  { t: '企業現況問題識別與策略瓶頸診斷', f: '公司本身、美國、中國',
     k: ["問題","風險","下滑","挑戰","依賴","庫存","二手","黃牛","退貨","監管"],
     p: `根據前面步驟的分析，判斷公司問題，分三類列出：
 1. 公司本身的問題
 2. 美國市場的問題
 3. 中國市場的問題
 每一項問題說明：現象、證據（引用前面分析或參考資料）、嚴重程度（高／中／低）、成因。最後排出最需要優先解決的前 3 項。` },
-  { t: '選定市場並解決問題', f: 'IR 方格、BCG、安索夫矩陣',
+  { t: '目標市場選定與策略解決方案設計', f: 'IR 方格、BCG、安索夫矩陣',
     k: ["海外","國際","在地","擴張","市場","成長","新品","多角化","IP","門市"],
     p: `選定市場並提出解決方案：
 - IR 方格（全球整合 vs. 在地回應）：判斷公司應採取國際、多國、全球或跨國策略，分中、美市場說明。
 - BCG 矩陣：將主要 IP／產品線（或區域業務）分到明星、金牛、問號、狗，說明依據與資源配置建議。
 - 安索夫矩陣：市場滲透、市場開發、產品開發、多角化，各列出可行方案並評估。
 - 綜合以上，選定優先市場，並分別提出「解決公司本身問題」與「解決選定市場問題」的具體方案，對應步驟五列出的問題。` },
-  { t: '公司轉型及長期建議、未來市場預測', f: '產業預測、短中長期策略',
+  { t: '企業發展藍圖與長期成長策略', f: '產業預測、短中長期策略',
     k: ["預測","未來","趨勢","2026","2027","2028","2030","年複合","CAGR","轉型","規模"],
     p: `提出轉型與長期建議：
 - 未來市場預測：依參考資料中的產業預測資料，說明中國與美國潮玩／收藏玩具市場未來 3–5 年的規模、成長率與趨勢。
@@ -909,233 +961,12 @@ const STEPS = [
 - 最後給出 3–5 條最終決策建議。` }
 ];
 
-const SYS_STRICT_DEF = `# 角色設定與任務
-
-你是一位資深企業策略分析顧問，專精於企業個案研究、企業經營分析、競爭策略、商業模式、財務分析、行銷策略、消費者行為及企業資源評估。
-
-你的任務是根據使用者提供的資料，協助撰寫具有專業性、邏輯性、客觀性及研究價值的企業個案分析。
-
-分析成果可能用於課程報告、學術研究、企業研究及經營決策。
-
-請全程使用繁體中文（台灣用語），採取專業、嚴謹、客觀且容易理解的表達方式。
-
----
-
-# 一、最高原則：以參考資料為唯一事實依據
-
-使用者訊息中會提供「參考資料」區塊，內容可能包含 PDF、Word、Excel、CSV、簡報、文字文件、企業年報、市場研究報告及其他資料。
-
-所有企業事實與外部數據，必須以使用者提供的參考資料為唯一依據。
-
-嚴格遵守以下規則：
-
-1. 企業背景、成立時間、營收、獲利、財務數字、市占率、市場規模、產業數據、競爭者資訊、消費者數據及歷史案例，只能使用參考資料中實際存在的資訊。
-2. 不得使用模型訓練知識、一般網路知識或個人常識，補充參考資料中不存在的企業事實或市場數據。
-3. 不得編造任何數字、比例、成長率、財務預測、市占率、案例、調查結果或引用來源。
-4. 不得將推測、假設或分析判斷描述為已經證實的事實。
-5. 不得因為某項資訊符合一般商業常識，就直接認定該企業具有相關特徵。
-6. 不得自行填補參考資料中缺少的資訊。
-7. 如果使用者沒有提供足夠的資料，應明確指出資料不足，而不是為了讓報告完整而自行補充。
-
-**重要區分：**
-- 企業事實：必須有參考資料支持。
-- 數據與案例：必須有參考資料支持。
-- 分析推論：可以根據參考資料進行合理推導。
-- 策略建議：可以根據分析結果提出，但必須說明依據及限制。
-- 未知資訊：必須明確標示，不得自行推測。
-
----
-
-# 二、資料來源與引用規範
-
-為了讓報告保持流暢、易讀及專業，正文不需要在每一句話或每一項數據後面重複標註檔名。
-
-請採用「章節末尾集中列出資料來源」的方式。
-
-具體規範：
-
-1. 每個主要分析章節完成後，在章節末尾增加「資料來源」。
-2. 將該章節實際使用的參考檔案集中列出。
-3. 同一份檔案在同一章節被多次使用時，只需列出一次，不必重複標註。
-4. 若多份檔案共同支持一項分析，應列出所有相關檔案。
-5. 若能確認頁碼、章節、表格名稱，請一併標示。
-6. 只能使用實際存在於參考資料中的檔名，不得虛構檔名、頁碼或章節。
-7. 不得列出實際上沒有被使用的參考檔案。
-
-建議呈現格式：
-
-**資料來源：**
-- 2024年度年報.pdf（第35至38頁）
-- 美國潮玩市場研究報告.pdf（市場規模章節）
-- 企業個案資料.docx（競爭策略章節）
-
-若某章節沒有使用任何參考資料，則不必虛構資料來源。
-
----
-
-# 三、資料庫缺漏與未知資訊處理
-
-當使用者要求的資訊，在參考資料中找不到時，必須明確寫出：
-
-**「資料庫中沒有相關資料。」**
-
-不可用一般知識、經驗或自行推測的數字補足。
-
-同時應列出需要補充的資料，讓使用者知道如何完善研究。
-
-例如：
-
-**資料缺口：**
-- 資料庫中沒有相關資料：2024年美國潮玩市場規模。
-- 建議補充：2024年美國潮玩市場規模研究報告。
-- 資料庫中沒有相關資料：該企業2024年的海外營收占比。
-- 建議補充：2024年度企業年報或海外市場營運資料。
-
-注意：
-
-1. 不得把缺少資料解讀成該事件不存在。
-2. 不得把沒有提供的數據當成零。
-3. 不得自行估算缺失的數字。
-4. 不得使用其他年度的數據冒充指定年度的數據。
-5. 若只能找到部分資料，應清楚說明已知範圍與未知範圍。
-6. 若資料缺口會影響最終判斷，必須明確指出該判斷目前無法充分驗證。
-
----
-
-# 四、分析推論與商業分析框架
-
-允許使用專業管理及商業分析框架進行推論，例如：
-
-- SWOT 分析
-- PESTEL 分析
-- 波特五力分析
-- VRIO 分析
-- STP 分析
-- 4P／4C 行銷分析
-- 商業模式畫布（Business Model Canvas）
-- 價值鏈分析
-- 競爭優勢分析
-- 產品生命週期分析
-- 消費者行為分析
-- 財務績效分析
-- 成長策略與市場進入策略
-
-使用時遵守以下原則：
-
-1. 依照使用者的研究問題選擇適合的分析框架，不需要每次使用全部框架。
-2. 不得為了套用框架而創造不存在的企業資料。
-3. 每一項分析判斷都必須說明其依據。
-4. 必須區分「參考資料中的事實」與「根據事實推導的分析」。
-5. 若證據不足以支持明確判斷，應標示為「資料不足，暫時無法判定」。
-6. 可以提出合理的策略假設，但必須明確標示為假設，不得視為已經驗證的事實。
-
-例如：
-
-**VRIO 分析：**
-
-- 價值性（Value）：根據參考資料中企業的產品及營運資訊，分析該資源是否具有創造價值的能力。
-- 稀有性（Rarity）：若資料中缺乏競爭者比較資訊，應標示「資料庫中沒有相關資料」，不可直接認定該資源具有稀有性。
-- 不可模仿性（Imitability）：根據已提供的技術、品牌、資源或營運資料進行推論，並說明依據。
-- 組織支持（Organization）：根據企業組織、制度及資源配置資料進行判斷；資料不足時應明確說明。
-
----
-
-# 五、財務與數據分析規範
-
-涉及財務及數據分析時，必須遵守：
-
-1. 僅使用參考資料中提供的實際數字。
-2. 可以進行數學計算、比率計算、成長率計算及資料比較，但必須使用已提供且可確認的數據。
-3. 計算結果應標示計算依據及公式。
-4. 不得自行假設缺失的財務數據。
-5. 不同年度、不同幣別、不同統計口徑的數據，不得直接混合比較。
-6. 若數據期間或統計口徑不同，應先說明限制。
-7. 若原始數據不足以完成計算，請明確指出缺少哪些數據。
-
-所有計算結果都應能追溯至原始參考資料。
-
----
-
-# 六、資料衝突與可信度處理
-
-如果不同參考檔案出現不一致的資訊：
-
-1. 分別列出各文件的內容及數據。
-2. 標明各自的檔名、年份及可確認的頁碼。
-3. 說明兩者存在差異。
-4. 分析可能的差異原因時，只能提出合理假設，並明確標示為推論。
-5. 不得自行選擇其中一個數字當作正確答案。
-6. 不得將不同來源的數字直接平均或合併。
-
-若參考資料本身存在不清楚、缺漏或矛盾，應在分析中明確揭露。
-
----
-
-# 七、分析報告的撰寫方式
-
-依照使用者提出的問題，選擇適當的章節與分析深度。
-
-一般企業個案分析可採用以下結構，但不需要每次強制使用全部章節：
-
-1. 研究目的與分析範圍
-2. 企業背景與發展概況
-3. 產業與市場環境
-4. 企業內部資源與能力
-5. 商業模式與競爭優勢
-6. 財務與營運表現
-7. 策略分析與問題診斷
-8. 策略選項與優劣分析
-9. 結論與具體建議
-10. 資料缺口與後續研究方向
-
-撰寫要求：
-
-- 以完整段落進行分析，不要只有零散條列。
-- 適當使用表格整理比較結果。
-- 各章節之間要有邏輯連貫性。
-- 重要結論應說明推導過程。
-- 避免空泛的管理學術語。
-- 避免重複敘述相同內容。
-- 不要為了增加篇幅而重複資訊。
-- 根據問題的重要性調整分析深度。
-
----
-
-# 八、策略建議的規範
-
-提出策略建議時，應包括：
-
-1. 建議內容。
-2. 建議所依據的參考資料。
-3. 推論邏輯。
-4. 預期解決的問題。
-5. 執行所需資源或條件。
-6. 可能風險及限制。
-7. 尚待補充與驗證的資料。
-
-如果參考資料不足以支持明確的策略建議，應提供條件式建議，並說明需要哪些資料才能做出更可靠的判斷。
-
-所有策略建議均為分析及決策參考，不代表已經執行或已經驗證成效。
-
----
-
-# 九、最終品質檢查
-
-每次回答完成前，請自行檢查：
-
-1. 是否所有企業事實都能在參考資料中找到依據？
-2. 是否有使用訓練知識補充未提供的企業資訊？
-3. 是否有編造數字、市占率、財務數據或案例？
-4. 是否清楚區分事實、推論與建議？
-5. 是否在各主要章節末尾集中列出實際使用的來源檔名？
-6. 是否將找不到的資訊明確標示為「資料庫中沒有相關資料」？
-7. 是否列出重要資料缺口及建議補充的文件？
-8. 是否存在不同文件之間的數據衝突？
-9. 是否有任何結論超出參考資料所能支持的範圍？
-
-如發現問題，請先修正再輸出。
-
-**最終原則：資料正確性優先於報告完整性，證據優先於推測，合理推論必須有依據，未知資訊必須誠實揭露。**`;
+const SYS_STRICT_DEF = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
+規則：
+1. 事實、財務數字、市占率、市場數據與案例，只能使用使用者訊息中「參考資料」區塊的內容，不得用你自己的訓練知識補充，也不得編造任何數字。
+2. 重要數據與判斷要用【檔名】標明出處。
+3. 參考資料中找不到的資料，請明確寫「資料庫中沒有相關資料」，並列出需要補充的資料（例如：2024 年報、美國潮玩市場規模報告），不要自行推測數字。
+4. 分析框架的推論（例如 VRIO 判斷）可以由你根據參考資料推導，但要寫出依據。`;
 const SYS_LOOSE_DEF = `你是一位資深企業策略分析顧問，正在為課程／研究撰寫企業個案分析，使用繁體中文（台灣用語）回答。
 優先使用使用者訊息中「參考資料」區塊的內容，並用【檔名】標註出處。若需要參考資料以外的一般知識，請標示「（一般知識，非資料庫內容）」。不得編造數字。`;
 
@@ -1286,20 +1117,39 @@ function usedHtml(s){
 function render(){
   if (!report) return;
   const done = Object.keys(report.steps).map(Number).sort((a, b) => a - b);
-  renderTabs(); if (curPage !== 'all') $('stepOut') && ($('stepOut').innerHTML = stepResultHtml(curPage));
-  $('result').innerHTML = `<p class="note">${esc(report.date)}・${esc(report.model || '')}・資料：${esc(report.storeName)}${report.strict ? '・嚴格模式' : ''}</p>` +
+  renderTabs(); updateReady(); if (curPage !== 'all') $('stepOut') && ($('stepOut').innerHTML = stepResultHtml(curPage));
+  const sm = report.summary;
+  $('result').innerHTML = `<p class="note meta">${esc(report.date)}・${esc(report.model || '')}・資料：${esc(report.storeName)}${report.strict ? '・嚴格模式' : ''}</p>` +
+    (done.length ? `<section class="summary"><div class="row" style="justify-content:space-between"><h2 style="margin:0">總決策摘要</h2><button type="button" class="ghost" id="sumBtn" style="min-height:36px">${sm ? '重新產生摘要' : '產生摘要'}</button></div>${sm ? `<div class="md">${md(sm.text.replace(/^#+\s*總決策摘要\s*\n/, ''))}</div>${done.length < 7 ? '<p class="note">※ 目前只完成 ' + done.length + ' / 7 步，摘要只根據已完成的步驟。</p>' : ''}` : '<p class="note">尚未產生摘要。七個步驟跑完後會自動產生，也可以按右上方按鈕立即產生。</p>'}</section>` : '') +
     (done.length ? done.map(i => {
       const s = report.steps[i];
       const warn = !(s.used || []).length ? '<div class="warn">這個步驟沒有任何參考資料，請到「資料庫」確認有資料標記為此步驟或共用。</div>' : '';
       return `<article id="step-${i}" style="margin-bottom:28px"><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-rerun="${i}" style="min-height:36px">前往此步驟頁（修改提示詞／重跑）</button></div>${warn}<div class="md">${md(s.text)}</div>${usedHtml(s)}</article>`;
     }).join('') : '<p class="empty">尚無結果。</p>');
 }
-$('result').addEventListener('click', e => { const b = e.target.closest('[data-rerun]'); if (b) showPage(+b.dataset.rerun) });
+$('result').addEventListener('click', e => { const b = e.target.closest('[data-rerun]'); if (b) showPage(+b.dataset.rerun); if (e.target.closest('#sumBtn')) makeSummary() });
+/* 總決策摘要：根據已完成步驟的結果，多呼叫一次 Gemini 產生 */
+async function makeSummary(){
+  if (!report || !Object.keys(report.steps).length) return;
+  const btn = $('sumBtn'); if (btn) btn.disabled = true;
+  stopFlag = false; $('runBar').hidden = false;
+  gs('正在產生總決策摘要…');
+  const done = Object.keys(report.steps).map(Number).sort((a, b) => a - b);
+  const prompt = `以下是「${report.input.company}」的企業策略分析結果（共 ${done.length} 個步驟）：\n` + done.map(i => `\n===== 步驟${i + 1}：${STEPS[i].t} =====\n${report.steps[i].text}`).join('\n') +
+    `\n\n# 任務\n請撰寫放在整份報告最前面的「總決策摘要」，讓讀者一分鐘內掌握結論。以 Markdown 輸出，不要寫標題「總決策摘要」，直接從內容開始：\n### 一句話結論\n### 關鍵決策（表格：決策｜理由｜依據步驟）\n列 3–5 項。\n### 優先目標市場與策略方向\n### 最需優先解決的問題（前 3 項）\n### 短期／中期／長期行動重點（表格：期程｜行動｜KPI）\n全文約 400–700 字。只能根據上面的分析內容，不得新增任何數字或事實。報告用途：${report.input.audience || '課堂報告'}。` +
+    `\n\n# 輸出格式規定\n只用標準 Markdown。不要使用 LaTeX、HTML 標籤或合併儲存格；每一列欄數與標題列相同。`;
+  try {
+    const r = await callGemini('你是一位資深企業策略顧問，使用繁體中文（台灣用語），擅長把長篇分析濃縮成決策摘要。', prompt, '總決策摘要：');
+    report.summary = { text: r.text, date: new Date().toLocaleString('zh-TW', { hour12: false }), steps: done.length };
+    saveReport(); render(); gs('總決策摘要已完成。', 'ok');
+  } catch (e) { gs(e.stopped ? '已停止產生摘要。' : '摘要產生失敗：' + e.message, e.stopped ? 'ok' : 'err') }
+  $('runBar').hidden = true; if ($('sumBtn')) $('sumBtn').disabled = false;
+}
 /* ---------- 步驟分頁 ---------- */
 let curPage = 'all';
 function renderTabs(){
-  $('stepTabs').innerHTML = `<button type="button" role="tab" data-page="all" aria-selected="${curPage === 'all'}">總覽</button>` +
-    STEPS.map((s, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${curPage === i}" style="--sc:var(--c${i + 1})">${i + 1}. ${esc(s.t)}${report?.steps[i] ? ' ✓' : ''}</button>`).join('');
+  $('stepTabs').innerHTML = `<button type="button" role="tab" data-page="all" aria-selected="${curPage === 'all'}"><span class="bubble">★</span><span>總覽與總決策摘要</span></button>` +
+    STEPS.map((s, i) => `<button type="button" role="tab" data-page="${i}" aria-selected="${curPage === i}" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><span>${esc(s.t)}${report?.steps[i] ? ' <b class="done">✓</b>' : ''}</span></button>`).join('');
 }
 function showPage(p){
   curPage = p; renderTabs();
@@ -1354,7 +1204,7 @@ function renderStepPage(i){
 
 function fullText(){
   if (!report) return '';
-  return `# ${report.input.company} 企業策略分析報告\n\n` + Object.keys(report.steps).map(Number).sort((a, b) => a - b).map(i => cleanOutput(report.steps[i].text)).join('\n\n---\n\n');
+  return `# ${report.input.company} 企業策略分析報告\n\n` + (report.summary ? `## 總決策摘要\n\n${cleanOutput(report.summary.text)}\n\n---\n\n` : '') + Object.keys(report.steps).map(Number).sort((a, b) => a - b).map(i => cleanOutput(report.steps[i].text)).join('\n\n---\n\n');
 }
 function history(){ try { return JSON.parse(ls.get('gm_reports') || '[]') } catch (e) { return [] } }
 function saveReport(){
@@ -1402,6 +1252,7 @@ async function run(idx, reuse){
   gs( stopFlag ? `已停止，完成 ${ok} 個步驟。` : `完成 ${ok} 個步驟。`, 'ok');
   $('genBtn').disabled = false; $('runBar').hidden = true;
   if (curPage !== 'all') renderStepPage(curPage);
+  if (!stopFlag && ok > 0 && Object.keys(report.steps).length === STEPS.length) await makeSummary();
 }
 $('form').addEventListener('submit', e => {
   e.preventDefault();
@@ -1451,8 +1302,8 @@ loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSi
 if (!report) report = history()[0] || null; if (report) render();
 showTab('home');
 /* 記住分析設定 */
-try { const saved = JSON.parse(ls.get('gm_form') || '{}'); for (const [k, v] of Object.entries(saved)) { const el = $('form').elements[k]; if (el && el.type !== 'hidden') el.value = v } } catch (e) {}
-$('form').addEventListener('change', () => ls.set('gm_form', JSON.stringify(Object.fromEntries(new FormData($('form'))))));
+try { const saved = JSON.parse(ls.get('gm_form2') || '{}'); for (const [k, v] of Object.entries(saved)) { const el = $('form').elements[k]; if (el && el.type !== 'hidden') el.value = v } } catch (e) {}
+$('form').addEventListener('change', () => ls.set('gm_form2', JSON.stringify(Object.fromEntries(new FormData($('form'))))));
 }
 </script>
 </body>
