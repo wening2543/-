@@ -80,6 +80,33 @@ button:disabled{opacity:.5;cursor:wait}
 .prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
 details summary{cursor:pointer;font-weight:700}
+@media(max-width:600px){header{background-image:radial-gradient(circle at 100% 0,rgba(255,255,255,.18) 0 70px,transparent 71px)}}
+main:has(#tab-home:not([hidden])) #needKey{display:none!important}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:center;padding:30px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding:22px}}
+.herot{font-size:clamp(24px,3.6vw,34px);line-height:1.2}
+.hero p{font-size:17px;margin:0}
+.ready{list-style:none;margin:0;padding:16px;border-radius:22px;background:var(--soft)}
+.ready li{display:flex;gap:10px;align-items:center;padding:8px 0}
+.ready li+li{border-top:1px dashed var(--line)}
+.ready li.rt{font-weight:800;padding-top:0}
+.ready li>span:nth-child(2){flex:1}.ready small{display:block;color:var(--mute)}
+.ready button{min-height:36px;padding:0 14px;font-size:14px}
+.dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c2);color:#231a24;font-weight:900;flex:none}.dot.ok{background:var(--c4)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.quick .card{margin:0;background:var(--sc);border-color:transparent;box-shadow:none;color:#231a24;display:flex;flex-direction:column;gap:6px}
+.quick .card+.card{margin-top:0}
+.quick h3{margin:6px 0 0}.quick p{margin:0;flex:1}.quick button{align-self:flex-start;margin-top:8px;background:#fff;color:#231a24;border-color:#fff}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.fl{background:var(--sc);color:#231a24;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:4px;line-height:1.35}
+.fl small{color:#4a3d49}
+.help h3{color:var(--teal);font-size:19px;margin-top:28px;scroll-margin-top:16px}
+.help li{margin:4px 0}.help details{border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0}.help details p{margin:8px 0 0}
+.htbl{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.htbl th{background:var(--soft)}.htbl th,.htbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.help a{color:var(--teal);font-weight:700}
+#helpNav button{min-height:36px;padding:0 14px;font-size:14px}
+
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}button:active{transform:none}}
 </style>
 </head>
@@ -88,18 +115,46 @@ details summary{cursor:pointer;font-weight:700}
   <h1><span>POP</span>泡泡瑪特 AI 策略分析</h1>
   <p>七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，逐步完成從財報到長期策略的完整報告。</p>
   <nav role="tablist">
-    <button role="tab" data-tab="gen" aria-selected="true">分析設定</button>
+    <button role="tab" data-tab="home" aria-selected="true">首頁</button>
+    <button role="tab" data-tab="gen" aria-selected="false">分析設定</button>
     <button role="tab" data-tab="report" aria-selected="false">分析報告</button>
     <button role="tab" data-tab="lib" aria-selected="false">資料庫</button>
     <button role="tab" data-tab="set" aria-selected="false">API 設定</button>
+    <button role="tab" data-tab="help" aria-selected="false">使用說明</button>
   </nav>
 </div></header>
 
 <main>
 <div id="needKey" class="banner" hidden>尚未設定 Gemini API Key。<button id="goSet" type="button">前往設定</button></div>
 
+<!-- 首頁 -->
+<section id="tab-home">
+  <div class="hero card">
+    <div>
+      <h2 class="herot">用 AI 跑完一份泡泡瑪特企業策略分析</h2>
+      <p>把年報、市場報告、競爭者資料放進資料庫，這個工具會依照七個分析步驟，請 Google Gemini 只根據這些資料逐步產出分析，從財報現況一路做到短中長期策略建議，最後整理成一份可以下載的報告。</p>
+      <div class="row" style="margin-top:18px">
+        <button type="button" class="big" data-go="gen">開始分析</button>
+        <button type="button" class="ghost" data-go="help">先看使用說明</button>
+      </div>
+    </div>
+    <ul class="ready" id="ready" aria-label="準備狀態"></ul>
+  </div>
+
+  <h2 style="margin:30px 0 12px">三步驟開始</h2>
+  <div class="quick">
+    <div class="card" style="--sc:var(--c1)"><span class="bubble">1</span><h3>填入 API Key</h3><p>到「API 設定」貼上自己的 Gemini API Key。Key 只存在你的瀏覽器，隨時可以更換。</p><button type="button" class="ghost" data-go="set">前往 API 設定</button></div>
+    <div class="card" style="--sc:var(--c3)"><span class="bubble">2</span><h3>確認資料庫</h3><p>到「資料庫」確認參考資料都在，勾選每份資料要用在哪些步驟，需要時新增檔案。</p><button type="button" class="ghost" data-go="lib">前往資料庫</button></div>
+    <div class="card" style="--sc:var(--c5)"><span class="bubble">3</span><h3>開始分析</h3><p>在「分析設定」確認企業、年度與競爭者，按「開始分析」，結果會出現在「分析報告」。</p><button type="button" class="ghost" data-go="gen">前往分析設定</button></div>
+  </div>
+
+  <h2 style="margin:30px 0 12px">七個分析步驟</h2>
+  <div class="flow" id="flow"></div>
+  <p class="note">每一步都會帶入前面步驟的結論，所以第 5 到 7 步會根據前面的分析判斷問題、選市場、提策略。每一步的提示詞都可以在「分析報告」的步驟頁修改。</p>
+</section>
+
 <!-- 分析設定 -->
-<section id="tab-gen">
+<section id="tab-gen" hidden>
   <form id="form" class="card narrow">
     <h2>分析設定</h2>
     <div class="two">
@@ -229,6 +284,91 @@ details summary{cursor:pointer;font-weight:700}
   <p class="note">API Key 只存在你的瀏覽器裡，直接送到 Google（generativelanguage.googleapis.com），程式碼中沒有寫死任何 Key。換 Key 時在這裡貼上新的再按「儲存設定」即可。</p>
 </div>
 </section>
+<!-- 使用說明 -->
+<section id="tab-help" hidden>
+<div class="card narrow help">
+  <h2>使用說明</h2>
+  <div class="row" id="helpNav" style="margin-bottom:8px">
+    <button type="button" class="ghost" data-h="h-what">這是什麼</button>
+    <button type="button" class="ghost" data-h="h-key">API Key</button>
+    <button type="button" class="ghost" data-h="h-data">準備資料</button>
+    <button type="button" class="ghost" data-h="h-run">執行分析</button>
+    <button type="button" class="ghost" data-h="h-prompt">修改提示詞</button>
+    <button type="button" class="ghost" data-h="h-gh">GitHub 與發布</button>
+    <button type="button" class="ghost" data-h="h-faq">常見問題</button>
+  </div>
+
+  <h3 id="h-what">這是什麼</h3>
+  <p>這是一個泡泡瑪特專用的企業策略分析工具。網頁會讀取網站內建資料庫（<code>data/</code> 資料夾）的文件，依照七個步驟分別請 Google Gemini 分析，產出完整報告。AI 只會拿到資料庫裡的內容，開啟「嚴格模式」時也被要求不能自己補數字。</p>
+
+  <h3 id="h-key">1. 設定 Gemini API Key</h3>
+  <ol>
+    <li>到 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> 登入 Google 帳號，按「Create API key」。</li>
+    <li>回到本網頁「API 設定」，貼上 Key，按「測試連線」確認可用，再按「儲存設定」。</li>
+    <li>儲存方式可選「記在這台電腦」或「只在這個分頁」。在公用電腦上請選後者。</li>
+    <li>換 Key：貼上新的再儲存；不用時按「清除 Key」。</li>
+  </ol>
+  <p>模型建議用 gemini-3.8-flash（快、便宜），要更深入的推理可改 gemini-4-argon。</p>
+
+  <h3 id="h-data">2. 準備資料</h3>
+  <ul>
+    <li>只支援純文字格式：.txt、.md、.csv、.tsv、.json。PDF、Word 請先複製文字存成 .txt；Excel 另存成 .csv。</li>
+    <li>一個檔案一個主題，檔名寫清楚，例如「泡泡瑪特_2024年報_財務摘要.csv」。</li>
+    <li>每個檔案開頭註明來源和年份，AI 引用時才能交代出處。</li>
+    <li>只留重點段落。整本年報太大，挑營收、毛利、地區、IP 收入等頁面即可。</li>
+    <li>市占率要有具體百分比，第 3 步才算得出 CR 和 HHI。</li>
+  </ul>
+  <p><b>每一步建議的資料：</b></p>
+  <div class="scroll"><table class="htbl">
+    <tr><th>步驟</th><th>建議資料</th></tr>
+    <tr><td>1 現狀與概述</td><td>泡泡瑪特近三年年報／中期報告的財務摘要、分地區營收</td></tr>
+    <tr><td>2 內部價值</td><td>業務說明、IP 清單與營收、門市與機器人商店數、會員數、新聞稿</td></tr>
+    <tr><td>3 市場環境</td><td>中美潮玩市場規模與各品牌市占率、政策法規與消費趨勢</td></tr>
+    <tr><td>4 競爭者</td><td>52TOYS、TOP TOY、名創優品、Funko、Mattel、Hasbro 的財報摘要或介紹</td></tr>
+    <tr><td>5–6 問題與市場</td><td>通常沿用前面的資料；可補充新聞、分析師評論</td></tr>
+    <tr><td>7 長期建議</td><td>產業預測報告（市場規模預測、年複合成長率）</td></tr>
+  </table></div>
+  <p>在「資料庫」分頁可以新增檔案、勾選每份資料要用在哪些步驟（勾「共用」代表七步都用）、移除不要的資料，最後按「儲存到 GitHub」。</p>
+
+  <h3 id="h-run">3. 執行分析</h3>
+  <ol>
+    <li>到「分析設定」確認分析企業、財報年度、中美競爭者，有特別想著重的地方寫在「分析重點」。</li>
+    <li>勾選要跑的步驟。第一次建議全部勾選。</li>
+    <li>按「開始分析」，畫面會跳到「分析報告」並顯示進度。每一步約 30 到 90 秒。</li>
+    <li>「總覽」看整份報告；點 1 到 7 的步驟分頁看單一步驟、重新執行。</li>
+    <li>每一步下方會列出送了哪些資料、哪些有被引用。若出現「沒有任何參考資料」的提醒，代表資料庫缺這一步的資料。</li>
+    <li>按「下載 .md」或「複製全文」帶走報告；最近 5 份報告會保留在「歷史報告」。</li>
+  </ol>
+  <p><b>兩個選項：</b>「把前面步驟的結果帶入後面步驟」建議保持開啟；「嚴格模式」開啟時 AI 只能用資料庫的內容，找不到會直接寫「資料庫中沒有相關資料」。</p>
+
+  <h3 id="h-prompt">4. 修改提示詞</h3>
+  <ul>
+    <li>到「分析報告」點某個步驟分頁，展開「提示詞」即可修改。</li>
+    <li>可用變數：{company} 分析企業、{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{focus} 分析重點。</li>
+    <li>參考資料、分析設定、前面步驟結果會自動附上，不需要寫在提示詞裡。</li>
+    <li>「儲存提示詞」只存在這台電腦；「儲存提示詞到 GitHub」讓所有人都用新版本；「還原預設」回到內建版本。</li>
+    <li>「分析設定」頁的「共通規則」是所有步驟共用的規則，例如嚴格模式的限制。</li>
+  </ul>
+
+  <h3 id="h-gh">5. GitHub 與發布</h3>
+  <p>網站放在 GitHub Pages 上，資料和提示詞都存在 repo 裡。要在網頁上修改資料或提示詞時，需要一組 GitHub 權杖：</p>
+  <ol>
+    <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。</li>
+    <li>Repository access 只選這個 repo；Permissions 的 Contents 設為 Read and write。</li>
+    <li>到「API 設定」的 GitHub 設定填入 repo、分支和權杖，按「測試權限」。</li>
+  </ol>
+  <p>只使用分析功能的人不需要權杖。儲存後網站約 1 到 2 分鐘更新。公開 repo 的資料任何人都能下載，付費或內部資料請先確認。</p>
+
+  <h3 id="h-faq">常見問題</h3>
+  <details><summary>出現「API Key 無效」</summary><p>Key 貼錯或被停用。到 Google AI Studio 重新複製一組，在「API 設定」貼上並儲存。</p></details>
+  <details><summary>出現「超過使用額度」</summary><p>免費方案每分鐘可送出的量有限。稍等一分鐘再按該步驟的「重新執行此步驟」，或到「API 設定」把「每個步驟最多送出的資料字數」調低。</p></details>
+  <details><summary>資料庫顯示沒有資料</summary><p>如果是直接雙擊 index.html 開啟，瀏覽器不允許讀取 data 資料夾，請在「資料庫」選擇 data 資料夾，或改用 GitHub Pages 網址開啟。</p></details>
+  <details><summary>結果裡出現「資料庫中沒有相關資料」</summary><p>代表這一步缺資料。依照上方「每一步建議的資料」補充後，重新執行該步驟即可，不用整份重跑。</p></details>
+  <details><summary>某一步失敗了</summary><p>已完成的步驟會保留。修正問題後，到該步驟分頁按「重新執行此步驟」。</p></details>
+  <details><summary>AI 會不會用自己的知識？</summary><p>嚴格模式會要求 AI 只用送出的資料，並用【檔名】標註出處，但無法百分之百保證。請從每一步下方的資料清單與引用標記檢查。</p></details>
+</div>
+</section>
+
 </main>
 
 <script>
@@ -255,7 +395,7 @@ const cfg = {
   budget(){ return parseInt(ls.get('gm_budget') || '150000', 10) }
 };
 function setStatus(el, msg, kind){ el.textContent = msg || ''; el.className = 'status' + (kind ? ' ' + kind : '') }
-function refreshBanner(){ $('needKey').hidden = !!cfg.key() }
+function refreshBanner(){ $('needKey').hidden = !!cfg.key(); if (typeof updateReady === 'function' && !$('tab-home').hidden) updateReady() }
 
 function loadSettings(){
   $('apiKey').value = cfg.key();
@@ -399,6 +539,7 @@ function afterLoad(msg, kind){
   renderTable();
 }
 function showStoreHint(){
+  if (!$('tab-home').hidden) updateReady();
   const n = DATA.files.length;
   $('storeHint').textContent = n ? `參考資料：${n} 份（${DATA.src}）` : '尚未載入參考資料，請到「資料庫」分頁確認。';
 }
@@ -827,16 +968,29 @@ $('dlBtn').addEventListener('click', () => {
 /* ---------- 分頁 ---------- */
 function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
-  for (const s of ['gen','report','lib','set']) $('tab-' + s).hidden = s !== t;
+  for (const s of ['home','gen','report','lib','set','help']) $('tab-' + s).hidden = s !== t;
   window.scrollTo(0, 0);
+  if (t === 'home') updateReady();
   
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) showTab(g.dataset.go) });
+$('helpNav').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) $(b.dataset.h).scrollIntoView({ behavior: 'smooth' }) });
+$('flow').innerHTML = STEPS.map((s, i) => `<div class="fl" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><b>${esc(s.t)}</b><small>${esc(s.f)}</small></div>`).join('');
+function updateReady(){
+  const items = [
+    [!!cfg.key(), 'Gemini API Key', cfg.key() ? '已設定' : '尚未設定', 'set'],
+    [DATA.files.length > 0, '參考資料', DATA.files.length ? DATA.files.length + ' 份已載入' : '尚未載入', 'lib'],
+    [!!(report && Object.keys(report.steps).length), '分析報告', report ? Object.keys(report.steps).length + ' / 7 步完成' : '還沒有報告', 'report']
+  ];
+  $('ready').innerHTML = '<li class="rt">準備狀態</li>' + items.map(([ok, t, d, go]) => `<li><span class="dot ${ok ? 'ok' : ''}">${ok ? '✓' : '!'}</span><span><b>${t}</b><small>${d}</small></span><button type="button" class="ghost" data-go="${go}">${ok ? '查看' : '前往'}</button></li>`).join('');
+}
 $('toReport').addEventListener('click', () => showTab('report'));
 
 loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSiteData(); loadSitePrompts();
-if (!cfg.key()) showTab('set');
+if (!report) report = history()[0] || null; if (report) render();
+showTab('home');
 }
 </script>
 </body>
