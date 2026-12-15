@@ -29,6 +29,9 @@ data/資料放置說明.md   資料格式與命名規則
 
 **注意：公開 repo 和 GitHub Pages 上的資料任何人都能下載。** 付費年報、內部資料請確認可以公開。
 
+## 檢視資料
+「資料庫」分頁最上方是資料檢視：左邊列出所有資料，可搜尋檔名或內容；點選後右邊顯示內容，CSV 會以表格呈現、Markdown 會排版，搜尋到的字會標示出來，也可切換原始文字或複製內容。
+
 ## 在網頁上管理資料
 1. 建立 GitHub 權杖：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token，Repository access 只選這個 repo，Permissions 的 **Contents** 設為 **Read and write**。
 2. 網頁「API 設定」→ GitHub 設定：填 repo（例：myname/popmart-ai，放在 GitHub Pages 上會自動帶入）、分支、權杖 → 儲存 → 測試權限。
