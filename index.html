@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>泡泡瑪特 AI 策略分析</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff4f6,#1b1220);--card:light-dark(#ffffff,#271b2d);--ink:light-dark(#231a24,#f8eef4);--mute:light-dark(#7a6a78,#bba9b8);
@@ -13,13 +13,13 @@
 --c1:#f4cddc;--c2:#f3d6c2;--c3:#f3e2aa;--c4:#c4e5dc;--c5:#cbe3f0;--c6:#d2d8f3;--c7:#ddd2f0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Baloo 2","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Baloo 2","Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--teal);color:#fff;padding:26px 16px;display:flex;flex-direction:column;gap:22px;
  background-image:radial-gradient(circle at 100% 96%,rgba(255,255,255,.2) 0 90px,transparent 91px),radial-gradient(circle at 18% 88%,rgba(255,216,77,.5) 0 26px,transparent 27px),radial-gradient(circle at 78% 72%,rgba(255,158,199,.6) 0 18px,transparent 19px),radial-gradient(circle at 92% 6%,rgba(255,255,255,.18) 0 34px,transparent 35px)}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1}
 .brand .pill{display:inline-block;background:#fff;color:var(--teal);border-radius:999px;padding:2px 14px;font:900 26px/1.1 "Baloo 2",sans-serif;transform:rotate(-4deg);margin-bottom:8px}
-.brand b{font:900 28px/1.1 "Baloo 2","Noto Sans TC",sans-serif}
+.brand b{font:900 28px/1.1 "Baloo 2","Huninn","Noto Sans TC",sans-serif}
 .brand small{font-size:16px;font-weight:700;opacity:.9}
 nav{display:flex;flex-direction:column;gap:6px}
 nav button{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:transparent;color:#fff;border:0;box-shadow:none;border-radius:16px;min-height:48px;padding:0 14px;font-weight:700;font-size:16px;text-align:left}
@@ -48,7 +48,7 @@ section[hidden],[hidden]{display:none!important}
 .card+.card{margin-top:22px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-h2{font:900 24px/1.2 "Baloo 2","Noto Sans TC",sans-serif;margin:0 0 14px}
+h2{font:900 24px/1.2 "Baloo 2","Huninn","Noto Sans TC",sans-serif;margin:0 0 14px}
 h3{font-size:17px;font-weight:800;margin:20px 0 8px}
 label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
 label small{font-weight:400;color:var(--mute)}
@@ -143,7 +143,7 @@ details summary{cursor:pointer;font-weight:700}
 @media(max-width:860px){.viewer{border-left:0;padding-left:0;border-top:2px dashed var(--line);padding-top:16px}}
 .vhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
 .vhead small{color:var(--mute)}
-.vpre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 "Noto Sans TC",sans-serif;background:var(--soft);border-radius:16px;padding:16px;max-height:68vh;overflow:auto;margin:0}
+.vpre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 "Huninn","Noto Sans TC",sans-serif;background:var(--soft);border-radius:16px;padding:16px;max-height:68vh;overflow:auto;margin:0}
 .vmd{background:var(--soft);border-radius:16px;padding:4px 18px;max-height:68vh;overflow:auto}
 .vtbl{border-collapse:separate;border-spacing:0;font-size:14px;border:2px solid var(--line);border-radius:14px;min-width:100%}
 .vtbl th{background:var(--soft);position:sticky;top:0}
@@ -205,6 +205,16 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 #helpNav button{min-height:36px;padding:0 14px;font-size:14px}
 
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}button:active{transform:none}}
+@media print{
+@page{size:A4;margin:16mm 14mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;color:#231a24}
+aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepTabs,#page-step,#sumBtn,.cites{display:none!important}
+#tab-report,#page-all{display:block!important}
+.app{display:block}main{padding:0}.card{box-shadow:none;border:0;padding:0;background:#fff}
+#out .md h2,#out .md h3{break-after:avoid}#out .md table,#out .md tr{break-inside:avoid}
+#result article,.summary{break-inside:auto}#result article+article{break-before:page}
+}
 </style>
 </head>
 <body>
@@ -321,6 +331,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
         <select id="history" aria-label="歷史報告" style="min-height:44px;width:200px"><option value="">歷史報告</option></select>
         <button type="button" class="ghost" id="copyBtn">複製全文</button>
         <button type="button" class="ghost" id="dlBtn">下載 .md</button>
+        <button type="button" id="pdfBtn">匯出 PDF</button>
       </div>
     </div>
     <div class="row" id="runBar" hidden><div class="prog" style="flex:1"><i id="genProg"></i></div><button type="button" class="ghost" id="stopBtn">停止</button></div>
@@ -332,31 +343,10 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 </section>
 <!-- 資料庫 -->
 <section id="tab-lib" hidden>
-<div class="card dview">
-  <div class="dside">
-    <h2>資料檢視</h2>
-    <input id="vSearch" type="search" placeholder="搜尋檔名或內容，例如：毛利率" aria-label="搜尋資料">
-    <div id="fileList" class="flist"></div>
-  </div>
-  <div id="viewer" class="viewer"></div>
-</div>
-<h2 style="margin:28px 0 12px">管理與匯入</h2>
-<div class="grid">
   <div class="card">
-    <h2>網站資料庫</h2>
-    <p class="note">分析時只會使用這裡的資料。資料放在網站的 <code>data/</code> 資料夾，由 <code>data/manifest.json</code> 列出，跟 API Key 無關，換 Key 資料也不會變。</p>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">管理資料</h2><button type="button" class="ghost" id="reloadData">重新讀取網站資料</button></div>
     <p id="dataSrc" class="note"></p>
-    <div class="row" style="margin-top:10px">
-      <button type="button" id="reloadData">重新讀取網站資料</button>
-    </div>
-    <h3>本機測試：選擇 data 資料夾</h3>
-    <p class="note">直接雙擊 index.html 開啟時，瀏覽器不允許網頁讀取旁邊的檔案。這時可以在這裡選擇 data 資料夾（或多個檔案），資料只在這次開啟期間使用。</p>
-    <label for="pickDir">選擇整個 data 資料夾</label><input type="file" id="pickDir" webkitdirectory multiple>
-    <label for="pickFiles">或選擇多個檔案</label><input type="file" id="pickFiles" multiple accept=".txt,.md,.csv,.tsv,.json">
     <div class="status" id="dataStatus"></div>
-  </div>
-  <div class="card">
-    <h2>管理資料</h2>
     <p class="note">勾選每份資料要用在哪些分析步驟；勾「共用」代表七個步驟都用。改完按「儲存到 GitHub」就會永久更新網站資料。</p>
     <div class="scroll"><table id="dataTbl" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
     <h3>新增資料</h3>
@@ -373,6 +363,14 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <textarea id="manifestOut" readonly style="min-height:160px;font:13px/1.4 monospace;margin-top:8px"></textarea>
     </details>
   </div>
+<h2 style="margin:28px 0 12px">資料檢視</h2>
+<div class="card dview">
+  <div class="dside">
+    <h3 style="margin-top:0">檔案</h3>
+    <input id="vSearch" type="search" placeholder="搜尋檔名或內容，例如：毛利率" aria-label="搜尋資料">
+    <div id="fileList" class="flist"></div>
+  </div>
+  <div id="viewer" class="viewer"></div>
 </div>
 </section>
 
@@ -736,8 +734,8 @@ async function loadPicked(fileList){
   DATA.src = '本機選取的檔案（' + (man ? '依 manifest.json' : '依檔名判斷步驟') + '）';
   afterLoad(skipped.length ? '略過不支援的格式（請轉成 .txt 或 .csv）：' + skipped.join('、') : '', skipped.length ? 'err' : 'ok');
 }
-$('pickDir').addEventListener('change', e => loadPicked(e.target.files));
-$('pickFiles').addEventListener('change', e => loadPicked(e.target.files));
+$('pickDir')?.addEventListener('change', e => loadPicked(e.target.files));
+$('pickFiles')?.addEventListener('change', e => loadPicked(e.target.files));
 $('reloadData').addEventListener('click', loadSiteData);
 
 function afterLoad(msg, kind){
@@ -1302,6 +1300,12 @@ $('stopBtn').addEventListener('click', () => { stopFlag = true; gs( '將在目�
 $('copyBtn').addEventListener('click', async () => {
   if (!report) return;
   try { await navigator.clipboard.writeText(fullText()); gs( '已複製全文到剪貼簿。', 'ok') } catch (e) { gs( '無法複製，請手動選取文字。', 'err') }
+});
+$('pdfBtn').addEventListener('click', () => {
+  if (!report) { alert('還沒有報告可以匯出'); return }
+  if (curPage !== 'all') showPage('all');
+  const t = document.title; document.title = `泡泡瑪特策略分析_${new Date().toLocaleDateString('sv')}`;
+  setTimeout(() => { window.print(); document.title = t }, 100);
 });
 $('dlBtn').addEventListener('click', () => {
   if (!report) return;
