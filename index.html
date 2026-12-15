@@ -98,6 +98,11 @@ button:disabled{opacity:.5;cursor:wait}
 .prog{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .3s}
 details summary{cursor:pointer;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--soft);border-radius:16px;padding:10px 14px}.stats small{display:block;color:var(--mute);font-size:13px}.stats b{font-size:22px}
+.stats .wide{grid-column:1/-1}
+.logtbl td:last-child{white-space:normal;min-width:260px;font-size:13px}
+.logtbl tr.bad td{background:light-dark(#fff0f0,#3a1f26)}.logtbl tr.bad td:nth-child(4){color:var(--teal);font-weight:800}
 #out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
 #out .md li.sub{margin-left:22px;list-style-type:circle}
 .dview{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:22px;align-items:start}
@@ -115,6 +120,7 @@ details summary{cursor:pointer;font-weight:700}
 .vtbl{border-collapse:separate;border-spacing:0;font-size:14px;border:2px solid var(--line);border-radius:14px;min-width:100%}
 .vtbl th{background:var(--soft);position:sticky;top:0}
 .vtbl th,.vtbl td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
 .viewer .scroll{max-height:64vh;overflow:auto}
 mark{background:var(--c3);color:inherit;border-radius:4px;padding:0 2px}
 .linkbtn{background:none;border:0;box-shadow:none;color:var(--teal);padding:0;min-height:auto;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
@@ -157,6 +163,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <button role="tab" data-tab="report" aria-selected="false"><i style="--d:var(--c3)"></i>分析報告</button>
     <button role="tab" data-tab="lib" aria-selected="false"><i style="--d:var(--c4)"></i>資料庫</button>
     <button role="tab" data-tab="set" aria-selected="false"><i style="--d:var(--c6)"></i>API 設定</button>
+    <button role="tab" data-tab="log" aria-selected="false"><i style="--d:var(--c5)"></i>呼叫紀錄</button>
     <button role="tab" data-tab="help" aria-selected="false"><i style="--d:var(--c7)"></i>使用說明</button>
   </nav>
   <div class="side-status" id="sideStatus"></div>
@@ -200,8 +207,8 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <p class="note" style="margin-top:-6px">分析對象：泡泡瑪特（Pop Mart，港股 9992）</p>
     <input type="hidden" name="company" value="泡泡瑪特（Pop Mart，港股 9992）">
     <label for="f_years">財報年度 <small>（3 年期，每年更新一次即可）</small></label><input id="f_years" name="years" value="2023、2024、2025">
-    <label for="f_cn">中國競爭者 <small>（以頓號或逗號分隔）</small></label><input id="f_cn" name="cnComp" value="TOP TOY">
-    <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko">
+    <label for="f_cn">中國競爭者 <small>（以頓號或逗號分隔）</small></label><input id="f_cn" name="cnComp" value="52TOYS、TOP TOY、名創優品">
+    <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko、Mattel、Hasbro">
     <div class="two">
       <div><label for="f_cur">財務數字幣別</label><select id="f_cur" name="currency">
         <option>人民幣（年報原幣別）</option><option>美元（方便與美國競爭者比較）</option><option>原幣別並列，另附美元換算</option></select></div>
@@ -308,11 +315,8 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <option value="local">記在這台電腦的瀏覽器（關閉後仍保留）</option>
     <option value="session">只在這個分頁使用（關閉分頁就清除）</option>
   </select>
-  <label for="model">模型</label>
-  <select id="model">
-    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最便宜）</option>
-  </select>
-  <input id="customModel" placeholder="輸入模型代碼，例如 gemini-3.1-pro-preview" hidden style="margin-top:8px">
+  <label>模型</label>
+  <p class="note" style="margin-top:0">固定使用 <b>gemini-3.5-flash-lite</b>（速度快、費用最低）。</p>
   <label for="temp">創意程度（temperature）：<span id="tempVal">0.7</span></label>
   <input id="temp" type="range" min="0" max="1.5" step="0.1" value="0.7" style="padding:0">
   <label for="budget">每個步驟最多送出的資料字數 <small>（超過時只挑最相關的段落；免費額度建議 15 萬字以內）</small></label>
@@ -343,6 +347,24 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 </div>
 </div>
 </section>
+<!-- 呼叫紀錄 -->
+<section id="tab-log" hidden>
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">呼叫紀錄</h2>
+    <div class="row">
+      <select id="logFilter" aria-label="篩選" style="width:auto;min-height:44px"><option value="all">全部</option><option value="err">只看錯誤</option><option value="ok">只看成功</option></select>
+      <button type="button" class="ghost" id="logCsv">下載 CSV</button>
+      <button type="button" class="ghost" id="logCopy">複製</button>
+      <button type="button" class="danger" id="logClear">清除紀錄</button>
+    </div>
+  </div>
+  <p class="note">每一次呼叫 Gemini 都會記錄在這裡，包括自動重試。紀錄只存在這台電腦的瀏覽器（最多 500 筆），其他人看不到；要回報問題時可以下載 CSV 給管理者。</p>
+  <div class="stats" id="logStats"></div>
+  <div class="scroll"><table class="vtbl logtbl" id="logTbl"></table></div>
+</div>
+</section>
+
 <!-- 使用說明 -->
 <section id="tab-help" hidden>
 <div class="card help">
@@ -367,7 +389,7 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
     <li>儲存方式可選「記在這台電腦」或「只在這個分頁」。在公用電腦上請選後者。</li>
     <li>換 Key：貼上新的再儲存；不用時按「清除 Key」。</li>
   </ol>
-  <p>模型建議用 gemini-3.8-flash（快、便宜），要更深入的推理可改 gemini-4-argon。</p>
+  <p>模型固定使用 gemini-3.5-flash-lite，所有人都一樣，不需要設定。</p>
 
   <h3 id="h-data">2. 準備資料</h3>
   <ul>
@@ -421,6 +443,8 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 
   <h3 id="h-faq">常見問題</h3>
   <details><summary>出現「API Key 無效」</summary><p>Key 貼錯或被停用。到 Google AI Studio 重新複製一組，在「API 設定」貼上並儲存。</p></details>
+  <details><summary>出現「Gemini 目前使用量太高」或 high demand</summary><p>這是 Google 伺服器暫時忙碌。網頁會自動等待並重試，最多 8 次（約 5 分鐘），畫面會顯示倒數。重試期間可按「停止」取消；若仍失敗，過幾分鐘再按該步驟的「重新執行此步驟」即可，已完成的步驟不會消失。</p></details>
+  <details><summary>想查實際的錯誤代碼或 Token 用量</summary><p>到側邊欄「呼叫紀錄」。每一次呼叫（含自動重試）都會記下時間、步驟、HTTP 狀態碼（例如 200 成功、429 額度已滿、503 伺服器忙碌）、輸入／輸出／總 Token 數與錯誤訊息，可篩選只看錯誤、下載 CSV。</p></details>
   <details><summary>出現「超過使用額度」</summary><p>免費方案每分鐘可送出的量有限。稍等一分鐘再按該步驟的「重新執行此步驟」，或到「API 設定」把「每個步驟最多送出的資料字數」調低。</p></details>
   <details><summary>資料庫顯示沒有資料</summary><p>如果是直接雙擊 index.html 開啟，瀏覽器不允許讀取 data 資料夾，請在「資料庫」選擇 data 資料夾，或改用 GitHub Pages 網址開啟。</p></details>
   <details><summary>結果裡出現「資料庫中沒有相關資料」</summary><p>代表這一步缺資料。依照上方「每一步建議的資料」補充後，重新執行該步驟即可，不用整份重跑。</p></details>
@@ -435,6 +459,24 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 <script>
 {
 const API = 'https://generativelanguage.googleapis.com';
+const MODEL = 'gemini-3.5-flash-lite';   // 固定模型，所有使用者都用這個
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ---------- 呼叫紀錄（存在瀏覽器） ---------- */
+let apiCtx = {};
+function getLog(){ try { return JSON.parse(localStorage.getItem('gm_log') || '[]') } catch (e) { return [] } }
+function addLog(x){ try { localStorage.setItem('gm_log', JSON.stringify([x, ...getLog()].slice(0, 500))) } catch (e) {} ; if (document.getElementById('tab-log') && !document.getElementById('tab-log').hidden) renderLog() }
+const LOG_COLS = [['time','時間'],['step','步驟'],['attempt','第幾次'],['status','HTTP 狀態碼'],['code','結果'],['inTok','輸入 Token'],['outTok','輸出 Token'],['thinkTok','思考 Token'],['totalTok','總 Token'],['ms','耗時(毫秒)'],['model','模型'],['msg','錯誤訊息']];
+function renderLog(){
+  const all = getLog(), f = document.getElementById('logFilter').value;
+  const list = all.filter(x => f === 'all' || (f === 'err' ? !(x.status >= 200 && x.status < 300) : x.status >= 200 && x.status < 300));
+  const ok = all.filter(x => x.status >= 200 && x.status < 300), sum = k => ok.reduce((a, x) => a + (+x[k] || 0), 0);
+  const codes = {}; for (const x of all) if (!(x.status >= 200 && x.status < 300)) codes[x.status || '連線失敗'] = (codes[x.status || '連線失敗'] || 0) + 1;
+  document.getElementById('logStats').innerHTML = [['呼叫次數', all.length], ['成功', ok.length], ['失敗', all.length - ok.length], ['輸入 Token', sum('inTok').toLocaleString()], ['輸出 Token', sum('outTok').toLocaleString()], ['總 Token', sum('totalTok').toLocaleString()]]
+    .map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('') + (Object.keys(codes).length ? `<div class="wide"><small>錯誤狀態碼分布</small><b style="font-size:16px">${Object.entries(codes).map(([c, n]) => `${esc(c)}：${n} 次`).join('、')}</b></div>` : '');
+  document.getElementById('logTbl').innerHTML = '<thead><tr>' + LOG_COLS.map(c => `<th>${c[1]}</th>`).join('') + '</tr></thead><tbody>' +
+    (list.length ? list.map(x => `<tr class="${x.status >= 200 && x.status < 300 ? '' : 'bad'}">` + LOG_COLS.map(([k]) => `<td>${esc(typeof x[k] === 'number' && k.endsWith('Tok') ? x[k].toLocaleString() : (x[k] ?? ''))}</td>`).join('') + '</tr>').join('') : `<tr><td colspan="${LOG_COLS.length}">尚無紀錄</td></tr>`) + '</tbody>';
+}
+const logCsv = () => '\uFEFF' + [LOG_COLS.map(c => c[1]), ...getLog().map(x => LOG_COLS.map(([k]) => x[k] ?? ''))].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
 const $ = id => document.getElementById(id);
 const ls = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
@@ -451,7 +493,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 /* ---------- 設定 ---------- */
 const cfg = {
   key(){ return ss.get('gm_key') || ls.get('gm_key') || '' },
-  model(){ const m = ls.get('gm_model') || 'gemini-3.8-flash'; return m === 'custom' ? (ls.get('gm_custom') || 'gemini-3.8-flash') : m },
+  model(){ return MODEL },
   temp(){ return parseFloat(ls.get('gm_temp') || '0.7') },
   budget(){ return parseInt(ls.get('gm_budget') || '150000', 10) }
 };
@@ -461,13 +503,9 @@ function refreshBanner(){ $('needKey').hidden = !!cfg.key(); if (typeof updateRe
 function loadSettings(){
   $('apiKey').value = cfg.key();
   $('keyStore').value = ss.get('gm_key') ? 'session' : 'local';
-  $('model').value = ls.get('gm_model') || 'gemini-3.8-flash';
-  $('customModel').value = ls.get('gm_custom') || '';
-  $('customModel').hidden = $('model').value !== 'custom';
   $('temp').value = cfg.temp(); $('tempVal').textContent = cfg.temp(); $('budget').value = cfg.budget();
   refreshBanner(); showStoreHint();
 }
-$('model').addEventListener('change', () => { $('customModel').hidden = $('model').value !== 'custom' });
 $('temp').addEventListener('input', () => { $('tempVal').textContent = $('temp').value });
 $('toggleKey').addEventListener('click', () => {
   const k = $('apiKey'); k.type = k.type === 'password' ? 'text' : 'password';
@@ -477,8 +515,6 @@ $('saveSet').addEventListener('click', () => {
   const key = $('apiKey').value.trim();
   ls.del('gm_key'); ss.del('gm_key');
   if (key) ($('keyStore').value === 'session' ? ss : ls).set('gm_key', key);
-  ls.set('gm_model', $('model').value);
-  ls.set('gm_custom', $('customModel').value.trim());
   ls.set('gm_temp', $('temp').value); ls.set('gm_budget', String(Math.max(5000, parseInt($('budget').value, 10) || 150000)));
   refreshBanner();
   setStatus($('setStatus'), key ? '已儲存。目前模型：' + cfg.model() : '已儲存設定，但尚未填 API Key。', key ? 'ok' : 'err');
@@ -495,7 +531,7 @@ $('testKey').addEventListener('click', async () => {
     if (!key) throw new Error('請先輸入 API Key');
     const r = await api('GET', '/v1beta/models?pageSize=100', null, key);
     const ids = (r.models || []).map(m => m.name.replace('models/','')).filter(n => n.startsWith('gemini'));
-    const want = $('model').value === 'custom' ? $('customModel').value.trim() : $('model').value;
+    const want = MODEL;
     setStatus($('setStatus'), '連線成功，這把 Key 可用。\n' + (ids.includes(want) ? '已確認可使用模型 ' + want : '注意：在可用清單中找不到 ' + want + '，可改選其他模型。\n可用：' + ids.slice(0,15).join(', ')), 'ok');
   } catch (e) { setStatus($('setStatus'), '連線失敗：' + e.message, 'err') }
   b.disabled = false;
@@ -508,18 +544,24 @@ async function api(method, path, body, keyOverride){
   const url = path.startsWith('http') ? path : API + path;
   const opt = { method, headers: { 'x-goog-api-key': key } };
   if (body !== null && body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body) }
-  let r;
-  try { r = await fetch(url, opt) } catch (e) { throw new Error('無法連線到 Google（請確認網路，或用 README 說明的方式啟動本機網頁）') }
+  let r; const t0 = performance.now();
+  const ctx = { ...apiCtx }; apiCtx = {};
+  const log = (status, extra) => addLog({ time: new Date().toLocaleString('zh-TW', { hour12: false }), step: ctx.step || (path.includes('/models?') ? '測試連線' : ''), attempt: ctx.attempt ?? '', model: (path.match(/models\/([^:?]+)/) || [])[1] || '', status, ms: Math.round(performance.now() - t0), ...extra });
+  try { r = await fetch(url, opt) } catch (e) { log(0, { code: 'NETWORK', msg: '無法連線（網路中斷或被瀏覽器阻擋）' }); throw Object.assign(new Error('無法連線到 Google（請確認網路，或用 README 說明的方式啟動本機網頁）'), { network: true }) }
   const t = await r.text();
   let j = {}; try { j = t ? JSON.parse(t) : {} } catch (e) { j = { raw: t } }
+  const u = j.usageMetadata || {};
   if (!r.ok) {
     const m = j.error?.message || t || r.statusText;
+    log(r.status, { code: j.error?.status || r.statusText, msg: m.slice(0, 500) });
     const err = new Error(friendly(r.status, m)); err.status = r.status; err.raw = m; throw err;
   }
+  log(r.status, { code: j.candidates?.[0]?.finishReason || 'OK', msg: '', inTok: u.promptTokenCount, outTok: u.candidatesTokenCount, thinkTok: u.thoughtsTokenCount, totalTok: u.totalTokenCount });
   return j;
 }
 function friendly(status, m){
   if (/API key not valid|API_KEY_INVALID/i.test(m)) return 'API Key 無效，請到「API 設定」重新輸入。';
+  if (/high demand|overloaded/i.test(m) || status === 503) return 'Gemini 目前使用量太高，請稍後再試。';
   if (status === 429) return '超過使用額度或請求太頻繁，請稍後再試。(' + m + ')';
   if (status === 403) return '權限不足：' + m;
   if (status === 404) return '找不到資源（模型名稱可能有誤）：' + m;
@@ -902,17 +944,47 @@ function buildStepPrompt(i, d, prev, ctx){
   p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.currency ? `財務數字幣別：${d.currency}\n` : '') + (d.audience ? `報告用途：${d.audience}（請依此調整用語與深度）\n` : '') + (d.detail ? `詳細程度：${d.detail}\n` : '') + (d.focus ? `分析重點：${d.focus}\n` : '');
   if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
   p += `\n# 任務\n` + fill(getPrompt('step' + i), d);
-  p += `\n\n# 輸出格式規定\n只用標準 Markdown（標題、條列、表格、粗體）。不要使用 LaTeX 數學式（不要出現 $ 符號或 \\frac、\\sum 等指令），公式請用一般文字表示，例如「HHI = Σ(各家市占率²)」。不要使用 HTML 標籤（例如 <br>），表格儲存格內需要分行時改用「；」分隔。不要輸出 [cite] 之類的引用標記，出處一律用【檔名】。`;
+  p += `\n\n# 輸出格式規定\n只用標準 Markdown（標題、條列、表格、粗體）。不要使用 LaTeX 數學式（不要出現 $ 符號或 \\frac、\\sum 等指令），公式請用一般文字表示，例如「HHI = Σ(各家市占率²)」。不要使用 HTML 標籤（例如 <br>），表格儲存格內需要分行時改用「；」分隔。表格一律用 Markdown 表格，不要用 LaTeX 表格語法（例如 \\multicolumn、\\hline），也不要合併儲存格，每一列的欄數要和標題列相同。不要輸出 [cite] 之類的引用標記，出處一律用【檔名】。`;
   return p;
 }
 
-async function callGemini(sys, prompt){
+/* 自動重試：伺服器忙碌（high demand / 503 / 500）或每分鐘額度用完（429）時，等待後重試 */
+const RETRY_WAITS = [5, 10, 20, 30, 45, 60, 60, 60];   // 秒，共最多重試 8 次（約 5 分鐘）
+const isBusy = e => [500, 502, 503, 504].includes(e.status) || /high demand|overloaded|unavailable|try again later|internal error|deadline/i.test(e.raw || e.message || '') || e.network;
+const isRateLimit = e => e.status === 429 && !/per ?day|PerDay|daily/i.test(e.raw || '');
+async function waitSec(sec, label){
+  for (let t = sec; t > 0; t--) {
+    if (stopFlag) throw Object.assign(new Error('已停止'), { stopped: true });
+    gs(`${label}，${t} 秒後自動重試…（按「停止」可取消）`);
+    await sleep(1000);
+  }
+}
+async function callGemini(sys, prompt, label = ''){
   const model = cfg.model();
-  const r = await api('POST', `/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    systemInstruction: { parts: [{ text: sys }] },
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: cfg.temp() }
-  });
+  let r;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      apiCtx = { step: label.replace(/：$/, '') || '分析', attempt: attempt + 1 };
+      r = await api('POST', `/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: cfg.temp() }
+      });
+      if (!r.candidates?.[0]?.content?.parts?.length && !r.promptFeedback?.blockReason && attempt < 2) throw Object.assign(new Error('模型回傳空白結果'), { status: 503 });
+      break;
+    } catch (e) {
+      if (e.stopped || stopFlag) throw e;
+      const busy = isBusy(e), rl = isRateLimit(e);
+      if ((!busy && !rl) || attempt >= RETRY_WAITS.length) {
+        if (busy || rl) e.message = `Google 伺服器持續忙碌，已自動重試 ${attempt} 次仍失敗，請過幾分鐘再按「重新執行此步驟」。（${e.message}）`;
+        throw e;
+      }
+      const hint = String(e.raw || '').match(/retry in ([\d.]+)s|"retryDelay":\s*"(\d+)s"/i);
+      const wait = Math.max(RETRY_WAITS[attempt], hint ? Math.ceil(+(hint[1] || hint[2])) : 0);
+      await waitSec(wait, `${label}${rl ? '每分鐘使用額度已滿' : 'Gemini 目前使用量太高'}（第 ${attempt + 1} 次重試）`);
+      gs(`${label}重新送出中…`);
+    }
+  }
   const c = r.candidates?.[0];
   if (!c) throw new Error('模型沒有回傳結果' + (r.promptFeedback?.blockReason ? '（被安全機制擋下：' + r.promptFeedback.blockReason + '）' : ''));
   return { text: cleanOutput((c.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('')), model, tokens: r.usageMetadata?.promptTokenCount };
@@ -925,6 +997,11 @@ function cleanOutput(t){
     .replace(/\s?\[cite:\s*[\d,\s\-]+\]/g, '')
     .replace(/[​-‍﻿�]/g, '')
     .replace(/&nbsp;/g, ' ')
+    // LaTeX 表格語法：\multicolumn{2}{c|}{內容} → 內容（保留欄數），以及常見指令
+    .replace(/\\multicolumn\{(\d+)\}\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, n, x) => x.replace(/[{}]/g, '') + ' |'.repeat(Math.max(0, +n - 1)))
+    .replace(/\\multirow\{\d+\}\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_, x) => x.replace(/[{}]/g, ''))
+    .replace(/\\(?:textbf|mathbf)\{([^{}]*)\}/g, '**$1**').replace(/\\(?:textit|emph)\{([^{}]*)\}/g, '*$1*').replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1')
+    .replace(/\\(?:hline|toprule|midrule|bottomrule|cline\{[^{}]*\})/g, '').replace(/\\([%&$#_])/g, '$1')
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, x) => '\n' + latex(x) + '\n')
     .replace(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g, (_, a, b) => latex(a || b))
     .replace(/\$([^$\n]{1,200}?)\$/g, (m, x) => /\\|\^|_|\{/.test(x) ? latex(x) : /^[\d.,%\s]+$/.test(x) ? x : m);
@@ -1091,12 +1168,12 @@ async function run(idx, reuse){
     const prev = chain ? Object.keys(report.steps).map(Number).filter(j => j < i).sort((a, b) => a - b).map(j => ({ i: j, text: report.steps[j].text })) : [];
     try {
       const ctx = contextFor(i, d);
-      const r = await callGemini(sys, buildStepPrompt(i, d, prev, ctx));
+      const r = await callGemini(sys, buildStepPrompt(i, d, prev, ctx), `步驟 ${i + 1}：`);
       r.used = ctx.map(f => ({ file: f.file, partial: f.partial }));
       report.steps[i] = r; report.model = r.model; ok++;
       render(); saveReport(); if (curPage === 'all') $('step-' + i)?.scrollIntoView({ behavior: 'smooth' }); else if (curPage === i && !$('pRun')) renderStepPage(i);
     } catch (err) {
-      gs( `步驟 ${i + 1} 失敗：${err.message}\n已完成的步驟已保留，可修正後只重跑失敗的步驟。`, 'err');
+      gs(err.stopped ? `已停止，步驟 ${i + 1} 未完成。已完成的步驟已保留。` : `步驟 ${i + 1} 失敗：${err.message}\n已完成的步驟已保留，可修正後只重跑失敗的步驟。`, err.stopped ? 'ok' : 'err');
       $('genBtn').disabled = false; $('runBar').hidden = true; if ($('pRun')) $('pRun').disabled = false; return;
     }
   }
@@ -1123,13 +1200,18 @@ $('dlBtn').addEventListener('click', () => {
 /* ---------- 分頁 ---------- */
 function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
-  for (const s of ['home','gen','report','lib','set','help']) $('tab-' + s).hidden = s !== t;
+  for (const s of ['home','gen','report','lib','set','log','help']) $('tab-' + s).hidden = s !== t;
   window.scrollTo(0, 0);
   updateReady();
+  if (t === 'log') renderLog();
   
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
+$('logFilter').addEventListener('change', renderLog);
+$('logClear').addEventListener('click', () => { const b = $('logClear'); if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = '確認清除'; return } localStorage.removeItem('gm_log'); b.dataset.confirm = ''; b.textContent = '清除紀錄'; renderLog() });
+$('logCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(logCsv()); $('logCopy').textContent = '已複製' } catch (e) { $('logCopy').textContent = '無法複製' } });
+$('logCsv').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([logCsv()], { type: 'text/csv' })); a.download = `呼叫紀錄_${new Date().toLocaleDateString('sv')}.csv`; a.click() });
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) showTab(g.dataset.go) });
 $('helpNav').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) $(b.dataset.h).scrollIntoView({ behavior: 'smooth' }) });
 $('flow').innerHTML = STEPS.map((s, i) => `<div class="fl" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><b>${esc(s.t)}</b><small>${esc(s.f)}</small></div>`).join('');
