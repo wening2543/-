@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">  
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -87,7 +87,7 @@ button:disabled{opacity:.5;cursor:wait}
 .empty{color:var(--mute);padding:40px 0;text-align:center}
 .cites{margin-top:18px;border-top:2px dashed var(--line);padding-top:10px;font-size:14px}
 #dataTbl th,#dataTbl td{border-bottom:1px solid var(--line);padding:8px;text-align:left}#dataTbl th:nth-child(n+3),#dataTbl td:nth-child(n+3){white-space:nowrap}
-#stepTabs{gap:6px} 
+#stepTabs{gap:6px}
 #stepTabs button{flex:none;min-height:40px;padding:0 14px;font-size:14px;background:var(--sc,var(--soft));color:#231a24;border:2px solid transparent;box-shadow:none}
 #stepTabs button[data-page=all]{background:var(--soft);color:var(--ink)}
 #stepTabs button[aria-selected=true]{border-color:var(--ink);transform:translateY(-2px)}
@@ -133,11 +133,11 @@ details summary{cursor:pointer;font-weight:700}
 .logtbl tr.bad td{background:light-dark(#fff0f0,#3a1f26)}.logtbl tr.bad td:nth-child(4){color:var(--teal);font-weight:800}
 #out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
 #out .md li.sub{margin-left:22px;list-style-type:circle}
- #out .md .tsrc{text-align:right;font-size:13px;color:var(--mute);margin:14px 0 -6px}
-#out .md th{white-space:nowrap}
+#out .md .tsrc{text-align:right;font-size:13px;color:var(--mute);margin:14px 0 -6px}
+#out .md table{table-layout:auto}#out .md th{white-space:nowrap}
 #out .md td:first-child{white-space:nowrap;font-weight:700}
 #out .md td:not(:first-child){font-variant-numeric:tabular-nums}
-#out .md strong,#out .md code,#out .md mark{color:inherit;background:var(--c1);border-radius:6px;padding:1px 6px;font-family:inherit} 
+#out .md strong,#out .md code,#out .md mark{color:inherit;background:var(--c1);border-radius:6px;padding:1px 6px;font-family:inherit}
 .dview{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:860px){.dview{grid-template-columns:minmax(0,1fr)}}
 .flist{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:62vh;overflow:auto;padding-right:4px}
@@ -208,7 +208,6 @@ main:has(#tab-home:not([hidden])) #needKey{display:none!important}
 .htbl th{background:var(--soft)}.htbl th,.htbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .help a{color:var(--teal);font-weight:700}
 #helpNav button{min-height:36px;padding:0 14px;font-size:14px}
- html{zoom:1.1}
 
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}button:active{transform:none}}
 @media print{
@@ -221,10 +220,6 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
 #out .md h2,#out .md h3{break-after:avoid}#out .md table,#out .md tr{break-inside:avoid}
 #result article,.summary{break-inside:auto}#result article+article{break-before:page}
 }
- /* 報告重點標色 */
-#out .md strong{color:#e60023;background:#ffe3ea;padding:0 4px;border-radius:4px}
-#out .md blockquote{margin:12px 0;padding:10px 14px;border-left:5px solid #e60023;background:#fff3f6;border-radius:8px;color:#333}
-#out .md blockquote strong{background:none;padding:0}
 </style>
 </head>
 <body>
@@ -1130,7 +1125,8 @@ function md(src){
     const src = new Set();
     const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inl(c.trim()).replace(/\s*【([^】]+)】/g, (_, f) => { src.add(f.trim()); return '' }).trim()));
     const n = Math.max(...rows.map(r => r.length));
-    h += (src.size ? `<div class="tsrc">資料來源：${[...src].join('、')}</div>` : '') + '<div class="scroll"><table>' + …
+    h += (src.size ? `<div class="tsrc">資料來源：${[...src].join('、')}</div>` : '') + '<div class="scroll"><table><thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.slice(1).map(r => '<tr>' + r.concat(Array(n - r.length).fill('')).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
     tbl = [];
   };
   for (const l of lines) {
@@ -1142,7 +1138,7 @@ function md(src){
     if (m = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/)) { flushL(); const n = Math.min(m[1].length + 1, 5); h += `<h${n}>${inl(m[2])}</h${n}>` }
     else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flushL(); h += '<hr>' }
     else if (m = l.match(/^(\s*)[-*+•]\s+(.*)/)) { if (list !== 'ul') { flushL(); h += '<ul>'; list = 'ul' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
-        else if (m = l.match(/^(\s*)\d+[.)、]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
+    else if (m = l.match(/^(\s*)(\d+)[.)、]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li value="${m[2]}"${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[3])}</li>` }
     else if (/^\s*$/.test(l)) flushL();
     else { flushL(); h += `<p>${inl(l)}</p>` }
   }
