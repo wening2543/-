@@ -134,6 +134,10 @@ details summary{cursor:pointer;font-weight:700}
 #out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
 #out .md li.sub{margin-left:22px;list-style-type:circle}
 #out .md .ssrc{font-size:13px;color:var(--mute);margin:4px 0 18px;padding-top:6px;border-top:1px dashed var(--line)}
+#out .md .vcurve{margin:10px 0 22px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);break-inside:avoid}
+#out .md .vcurve figcaption{font-weight:800;margin-bottom:6px}
+#out .md .vcurve svg{width:100%;height:auto;display:block;color:var(--ink)}
+.vlg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}.vlg span{display:inline-flex;align-items:center;gap:6px}.vlg i{width:18px;height:4px;border-radius:2px;display:inline-block}
 #out .md .tsrc{text-align:right;font-size:13px;color:var(--mute);margin:14px 0 -6px}
 #out .md table{table-layout:auto}#out .md th{white-space:nowrap}
 #out .md td:first-child{white-space:nowrap;font-weight:700}
@@ -981,7 +985,8 @@ const STEPS = [
     p: `進行競爭者分析：
 - 中國競爭者：{cnComp}；美國競爭者：{usComp}。
 - 對每一位競爭者做 VRIO（與本公司比較），用表格。
-- 價值曲線（策略草圖）：選定 6–10 個顧客重視的競爭因素（如價格、IP 豐富度、盲盒體驗、收藏性、通路覆蓋、會員經營、品牌形象、聯名），為本公司與各競爭者打 1–5 分，用表格呈現，並說明本公司差異化在哪裡、哪裡可「消除／減少／提升／創造」。` },
+- 價值曲線（策略草圖）：選定 6–10 個顧客重視的競爭因素（如價格、IP 豐富度、盲盒體驗、收藏性、通路覆蓋、會員經營、品牌形象、聯名），為本公司與各競爭者打 1–10 分（整數），並說明本公司差異化在哪裡、哪裡可「消除／減少／提升／創造」。
+- 價值曲線評分表格式規定（網頁會自動把這張表畫成折線圖）：第一欄標題必須是「競爭因素」，之後每一欄是一家公司（泡泡瑪特、{cnComp}、{usComp}），每一列是一個競爭因素，格子裡只填 1–10 的數字，不要加文字、單位或來源標記。不要用文字符號、ASCII 或程式碼區塊畫圖。` },
   { t: '企業現況問題識別與策略瓶頸診斷', f: '公司本身、美國、中國',
     k: ["問題","風險","下滑","挑戰","依賴","庫存","二手","黃牛","退貨","監管"],
     p: `根據前面步驟的分析，判斷公司問題，分三類列出：
@@ -1113,6 +1118,27 @@ function latex(x){
 }
 
 /* Markdown 轉 HTML（先跳脫再轉換） */
+/* 價值曲線：把「競爭因素」評分表畫成 SVG 折線圖 */
+function valueCurve(rows){
+  const txt = c => (c || '').replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, ' ').trim();
+  const names = rows[0].slice(1).map(txt), body = rows.slice(1).filter(r => txt(r[0]));
+  const val = body.map(r => names.map((_, j) => { const v = parseFloat(txt(r[j + 1])); return isFinite(v) ? v : null }));
+  if (!names.length || body.length < 2 || val.flat().filter(v => v !== null).length < body.length) return '';
+  const max = Math.max(...val.flat().filter(v => v !== null)) > 5 ? 10 : 5;
+  const rot = body.length > 7, W = 820, H = rot ? 380 : 330, L = 60, R = 50, T = 20, B = rot ? 90 : 40, cw = (W - L - R) / Math.max(body.length - 1, 1);
+  const x = i => L + i * cw, y = v => T + (H - T - B) * (1 - v / max);
+  const col = ['#e60023', '#2f6fd6', '#f29a17', '#1e9e6a', '#8a4fd6', '#14a3b8', '#d6337f', '#6b7280'];
+  let g = '';
+  for (let v = 0; v <= max; v += max / 5) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="currentColor">${v}</text>`;
+  body.forEach((r, i) => g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity=".08"/><text transform="translate(${x(i)},${H - B + 22})${rot ? ' rotate(-30)' : ''}" text-anchor="${rot ? 'end' : 'middle'}" font-size="12" fill="currentColor">${esc(txt(r[0]))}</text>`);
+  names.forEach((n, j) => {
+    const pts = val.map((r, i) => r[j] === null ? null : [x(i), y(r[j])]).filter(Boolean);
+    g += `<polyline fill="none" stroke="${col[j % col.length]}" stroke-width="3" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>` +
+      pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${col[j % col.length]}" stroke="#fff" stroke-width="2"/>`).join('');
+  });
+  const lg = names.map((n, j) => `<span><i style="background:${col[j % col.length]}"></i>${esc(n)}</span>`).join('');
+  return `<figure class="vcurve"><figcaption>價值曲線（策略草圖）</figcaption><div class="vlg">${lg}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="價值曲線">${g}</svg></figure>`;
+}
 function md(src){
   const lines = esc(cleanOutput(src)).split('\n'); let h = '', list = null, tbl = [], code = null, quote = [];
   const inl = s => s.replace(/\\([*_#|`~\[\]()-])/g, (_, c) => '&#' + c.charCodeAt(0) + ';').replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/&lt;\/?(?:b|strong)&gt;/gi, '').replace(/&lt;\/?(?:i|em|u|sup|sub|span|p|div)[^&]*?&gt;/gi, '')
@@ -1128,6 +1154,7 @@ function md(src){
     const n = Math.max(...rows.map(r => r.length));
     h += (src.size ? `<div class="tsrc">資料來源：${[...src].join('、')}</div>` : '') + '<div class="scroll"><table><thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
       rows.slice(1).map(r => '<tr>' + r.concat(Array(n - r.length).fill('')).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+    if (/競爭因素/.test(rows[0][0].replace(/<[^>]+>/g, ''))) h += valueCurve(rows);
     tbl = [];
   };
   for (const l of lines) {
