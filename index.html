@@ -1250,7 +1250,7 @@ function stepResultHtml(i){
 function renderStepPage(i){
   const k = 'step' + i;
   $('page-step').innerHTML = `<div class="stephead" style="--sc:var(--c${i + 1})"><span class="bubble">${i + 1}</span><div><h3>${esc(STEPS[i].t)}</h3><small>${esc(STEPS[i].f)}</small></div></div>
-  <details ${report?.steps[i] ? '' : 'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">提示詞${isCustom(k) ? '（已修改）' : '（預設）'}</summary>
+  <details ${report?.steps[i] ? '' : 'open'} style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">提示詞${isCustom(k) ?  : '（預設）'}</summary>
     <textarea id="pEdit" aria-label="步驟 ${i + 1} 提示詞" style="margin-top:8px"></textarea>
     <p class="note">可用變數：{years} 財報年度、{cnComp} 中國競爭者、{usComp} 美國競爭者、{currency} 幣別、{audience} 報告用途、{detail} 詳細程度、{focus} 分析重點、{company} 企業名稱。參考資料、分析設定與前面步驟的結果會自動附在提示詞前面。</p>
     <div class="row" style="margin-top:8px">
