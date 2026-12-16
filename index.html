@@ -133,6 +133,11 @@ details summary{cursor:pointer;font-weight:700}
 .logtbl tr.bad td{background:light-dark(#fff0f0,#3a1f26)}.logtbl tr.bad td:nth-child(4){color:var(--teal);font-weight:800}
 #out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
 #out .md li.sub{margin-left:22px;list-style-type:circle}
+ #out .md .tsrc{text-align:right;font-size:13px;color:var(--mute);margin:14px 0 -6px}
+#out .md th{white-space:nowrap}
+#out .md td:first-child{white-space:nowrap;font-weight:700}
+#out .md td:not(:first-child){font-variant-numeric:tabular-nums}
+#out .md strong,#out .md code,#out .md mark{color:inherit;background:var(--c1);border-radius:6px;padding:1px 6px;font-family:inherit} 
 .dview{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:860px){.dview{grid-template-columns:minmax(0,1fr)}}
 .flist{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:62vh;overflow:auto;padding-right:4px}
@@ -296,7 +301,7 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
     <label for="f_years">財報年度 <small>（3 年期，每年更新一次即可）</small></label><input id="f_years" name="years" value="2023、2024、2025">
     <label for="f_cn">中國競爭者</label><input id="f_cn" name="cnComp" value="TOP TOY">
     <label for="f_us">美國競爭者</label><input id="f_us" name="usComp" value="Funko">
-    <p class="note hint">※ 預設競爭者為 TOP TOY（中國）與 Funko（美國），請確認資料庫有這兩家的資料。若要新增或更換競爭者（多家請用頓號分隔），需先到「資料庫」自行新增該競爭者的資料，否則 AI 沒有資料可以分析。</p>
+    <p class="note hint">※ 預設競爭者為 TOP TOY（中國）與 Funko（美國），請確認資料庫有這兩家的資料。若要新增或更換競爭者（多家請用頓號分隔），需先到「資料庫」自行新增該競爭者的資料。</p>
     <div class="two">
       <div><label for="f_cur">財務數字幣別</label><select id="f_cur" name="currency">
         <option>人民幣（年報原幣別）</option><option>美元（方便與美國競爭者比較）</option><option>原幣別並列，另附美元換算</option></select></div>
@@ -1122,10 +1127,10 @@ function md(src){
   const flushQ = () => { if (quote.length) { h += `<blockquote>${quote.map(inl).join('<br>')}</blockquote>`; quote = [] } };
   const flushT = () => {
     if (!tbl.length) return;
-    const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inl(c.trim())));
+    const src = new Set();
+    const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inl(c.trim()).replace(/\s*【([^】]+)】/g, (_, f) => { src.add(f.trim()); return '' }).trim()));
     const n = Math.max(...rows.map(r => r.length));
-    h += '<div class="scroll"><table><thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
-      rows.slice(1).map(r => '<tr>' + r.concat(Array(n - r.length).fill('')).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+    h += (src.size ? `<div class="tsrc">資料來源：${[...src].join('、')}</div>` : '') + '<div class="scroll"><table>' + …
     tbl = [];
   };
   for (const l of lines) {
@@ -1137,7 +1142,7 @@ function md(src){
     if (m = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/)) { flushL(); const n = Math.min(m[1].length + 1, 5); h += `<h${n}>${inl(m[2])}</h${n}>` }
     else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { flushL(); h += '<hr>' }
     else if (m = l.match(/^(\s*)[-*+•]\s+(.*)/)) { if (list !== 'ul') { flushL(); h += '<ul>'; list = 'ul' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
-    else if (m = l.match(/^(\s*)\d+[.)、]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
+        else if (m = l.match(/^(\s*)\d+[.)、]\s+(.*)/)) { if (list !== 'ol') { flushL(); h += '<ol>'; list = 'ol' } h += `<li${m[1].length >= 2 ? ' class="sub"' : ''}>${inl(m[2])}</li>` }
     else if (/^\s*$/.test(l)) flushL();
     else { flushL(); h += `<p>${inl(l)}</p>` }
   }
