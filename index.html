@@ -133,6 +133,7 @@ details summary{cursor:pointer;font-weight:700}
 .logtbl tr.bad td{background:light-dark(#fff0f0,#3a1f26)}.logtbl tr.bad td:nth-child(4){color:var(--teal);font-weight:800}
 #out .md blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--c3);background:var(--soft);border-radius:10px}
 #out .md li.sub{margin-left:22px;list-style-type:circle}
+#out .md .ssrc{font-size:13px;color:var(--mute);margin:4px 0 18px;padding-top:6px;border-top:1px dashed var(--line)}
 #out .md .tsrc{text-align:right;font-size:13px;color:var(--mute);margin:14px 0 -6px}
 #out .md table{table-layout:auto}#out .md th{white-space:nowrap}
 #out .md td:first-child{white-space:nowrap;font-weight:700}
@@ -1143,7 +1144,13 @@ function md(src){
     else { flushL(); h += `<p>${inl(l)}</p>` }
   }
   if (code !== null) h += `<pre class="vpre">${code}</pre>`;
-  flushL(); flushT(); flushQ(); return h;
+  flushL(); flushT(); flushQ();
+  /* 內文的【檔名】：以每個大點（標題或「一、」開頭）為單位，彙整成一行資料來源 */
+  return h.split(/(?=<h[2-5]>|<p><strong>[一二三四五六七八九十]+、)/).map(sec => {
+    const src = new Set();
+    sec = sec.replace(/\s*【([^】]+)】/g, (_, f) => { f.split(/[；;、,，]\s*/).forEach(x => x.trim() && src.add(x.trim())); return '' });
+    return src.size ? sec + `<p class="ssrc">資料來源：${[...src].join('、')}</p>` : sec;
+  }).join('');
 }
 
 /* ---------- 報告狀態與顯示 ---------- */
