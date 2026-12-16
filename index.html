@@ -225,6 +225,11 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
 #out .md h2,#out .md h3{break-after:avoid}#out .md table,#out .md tr{break-inside:avoid}
 #result article,.summary{break-inside:auto}#result article+article{break-before:page}
 }
+ /* 一般重點：只保留粗體 */
+#out .md strong{background:none !important;color:inherit;padding:0}
+/* 條列開頭的小標、單獨一行的標籤：保留紅底 */
+#out .md li>strong:first-child,
+#out .md p>strong:only-child{background:#ffe3ea !important;padding:0 4px;border-radius:4px}
 </style>
 </head>
 <body>
