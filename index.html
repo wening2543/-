@@ -421,9 +421,9 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
     <option value="session">只在這個分頁使用（關閉分頁就清除）</option>
   </select>
   <label for="model">模型 <small>（可直接選或自己輸入；按「測試連線」會列出這把 Key 能用的所有模型）</small></label>
-  <input id="model" list="modelList" spellcheck="false" autocomplete="off" placeholder="gemini-3.5-flash-lite">
-  <datalist id="modelList"><option value="gemini-3.5-flash-lite"></option></datalist>
-  <p class="note" style="margin-top:4px">預設 gemini-3.5-flash-lite（速度快、免費額度最多）。每個模型的免費額度分開計算，一個額度用完可以先換另一個。清空後儲存就會回到預設。</p>
+  <select id="model"></select>
+  <input id="modelCustom" hidden spellcheck="false" autocomplete="off" placeholder="輸入模型名稱，例如 gemini-3.5-flash" style="margin-top:6px">
+  <p class="note" style="margin-top:4px">預設 gemini-3.5-flash-lite（速度快、免費額度最多）。每個模型的免費額度分開計算，一個額度用完可以先換另一個。選單最下面的「其他（自己輸入）」可以填清單裡沒有的模型。</p>
   <label for="temp">創意程度（temperature）：<span id="tempVal">0.7</span></label>
   <input id="temp" type="range" min="0" max="1.5" step="0.1" value="0.7" style="padding:0">
   <label for="budget">每個步驟最多送出的資料字數 <small>（超過時只挑最相關的段落；免費額度建議 15 萬字以內）</small></label>
@@ -695,10 +695,22 @@ function refreshBanner(){ $('needKey').hidden = !!cfg.key(); if (typeof updateRe
 function loadSettings(){
   $('apiKey').value = cfg.key();
   $('keyStore').value = ss.get('gm_key') ? 'session' : 'local';
-  $('model').value = cfg.model();
+  fillModels();
   $('temp').value = cfg.temp(); $('tempVal').textContent = cfg.temp(); $('budget').value = cfg.budget();
   refreshBanner(); showStoreHint();
 }
+/* 模型下拉選單：清單來自「測試連線」讀到的模型（存在 gm_models），最後一項可自己輸入 */
+function fillModels(sel){
+  let ids = []; try { ids = JSON.parse(ls.get('gm_models') || '[]') } catch (e) {}
+  const cur = sel || cfg.model();
+  ids = [...new Set([MODEL, ...ids])];
+  const custom = !ids.includes(cur);
+  $('model').innerHTML = ids.map(n => `<option value="${esc(n)}">${esc(n)}${n === MODEL ? '（預設）' : ''}</option>`).join('') + '<option value="__custom">其他（自己輸入）</option>';
+  $('model').value = custom ? '__custom' : cur;
+  $('modelCustom').hidden = !custom; $('modelCustom').value = custom ? cur : '';
+}
+function pickedModel(){ return $('model').value === '__custom' ? $('modelCustom').value.trim().replace(/^models\//, '') : $('model').value }
+$('model').addEventListener('change', () => { const c = $('model').value === '__custom'; $('modelCustom').hidden = !c; if (c) $('modelCustom').focus() });
 $('temp').addEventListener('input', () => { $('tempVal').textContent = $('temp').value });
 $('toggleKey').addEventListener('click', () => {
   const k = $('apiKey'); k.type = k.type === 'password' ? 'text' : 'password';
@@ -708,7 +720,7 @@ $('saveSet').addEventListener('click', () => {
   const key = $('apiKey').value.trim();
   ls.del('gm_key'); ss.del('gm_key');
   if (key) ($('keyStore').value === 'session' ? ss : ls).set('gm_key', key);
-  const mdl = $('model').value.trim().replace(/^models\//, ''); if (mdl && mdl !== MODEL) ls.set('gm_model', mdl); else ls.del('gm_model'); $('model').value = cfg.model();
+  const mdl = pickedModel(); if (mdl && mdl !== MODEL) ls.set('gm_model', mdl); else ls.del('gm_model'); fillModels();
   ls.set('gm_temp', $('temp').value); ls.set('gm_budget', String(Math.max(5000, parseInt($('budget').value, 10) || 150000)));
   refreshBanner();
   setStatus($('setStatus'), key ? '已儲存。目前模型：' + cfg.model() : '已儲存設定，但尚未填 API Key。', key ? 'ok' : 'err');
@@ -725,8 +737,8 @@ $('testKey').addEventListener('click', async () => {
     if (!key) throw new Error('請先輸入 API Key');
     const r = await api('GET', '/v1beta/models?pageSize=100', null, key);
     const ids = (r.models || []).filter(m => (m.supportedGenerationMethods || ['generateContent']).includes('generateContent')).map(m => m.name.replace('models/','')).filter(n => n.startsWith('gemini'));
-    $('modelList').innerHTML = ids.map(n => `<option value="${esc(n)}"></option>`).join('');
-    const want = $('model').value.trim() || cfg.model();
+    if (ids.length) { ls.set('gm_models', JSON.stringify(ids)); const cur = pickedModel(); fillModels(cur) }
+    const want = pickedModel() || cfg.model();
     setStatus($('setStatus'), '連線成功，這把 Key 可用。\n' + (ids.includes(want) ? '已確認可使用模型 ' + want : '注意：在可用清單中找不到 ' + want + '，請點模型欄位改選其他模型。') + '\n已載入 ' + ids.length + ' 個可用模型到模型選單。', 'ok');
   } catch (e) { setStatus($('setStatus'), '連線失敗：' + e.message, 'err') }
   b.disabled = false;
