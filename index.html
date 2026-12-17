@@ -387,6 +387,7 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
     <input type="file" id="addFiles" multiple accept=".txt,.md,.csv,.tsv,.json">
     <div class="row" style="margin-top:14px">
       <button type="button" id="saveGh">儲存到 GitHub</button>
+      <button type="button" class="ghost" id="openGh">GitHub 設定</button>
       <span class="note" id="dirtyNote" style="margin:0"></span>
     </div>
     <div class="status" id="ghStatus"></div>
@@ -431,8 +432,14 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
     <button type="button" class="danger" id="clearKey">清除 Key</button>
   </div>
   <div class="status" id="setStatus"></div>
+  <p class="note">API Key 只存在你的瀏覽器裡，直接送到 Google（generativelanguage.googleapis.com），程式碼中沒有寫死任何 Key。換 Key 時在這裡貼上新的再按「儲存設定」即可。</p>
 </div>
+</div>
+</section>
+<!-- GitHub 設定（需要時才出現） -->
+<section id="tab-gh" hidden>
 <div class="card">
+  <button type="button" class="ghost" id="ghBack" style="float:right">← 返回</button>
   <h2>GitHub 設定 <small style="font-size:14px;font-weight:400">（在網頁上管理資料時才需要）</small></h2>
   <div class="two">
     <div><label for="ghRepo">Repo（帳號/名稱）</label><input id="ghRepo" placeholder="例：myname/popmart-ai" spellcheck="false"></div>
@@ -447,8 +454,6 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
   </div>
   <div class="status" id="ghSetStatus"></div>
   <p class="note">權杖和 API Key 一樣只存在這台電腦的瀏覽器。建立方式：GitHub → Settings → Developer settings → Fine-grained tokens → 選這個 repo → Repository permissions 的 Contents 設為 Read and write。</p>
-  <p class="note">API Key 只存在你的瀏覽器裡，直接送到 Google（generativelanguage.googleapis.com），程式碼中沒有寫死任何 Key。換 Key 時在這裡貼上新的再按「儲存設定」即可。</p>
-</div>
 </div>
 </section>
 <!-- 呼叫紀錄 -->
@@ -560,7 +565,7 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
   <ol>
     <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token。</li>
     <li>Repository access 只選這個 repo；Permissions 的 Contents 設為 Read and write。</li>
-    <li>到「API 設定」的 GitHub 設定填入 repo、分支和權杖，按「測試權限」。</li>
+    <li>到「資料庫」按「GitHub 設定」填入 repo、分支和權杖，按「測試權限」。</li>
   </ol>
   <p>只使用分析功能的人不需要權杖。儲存後網站約 1 到 2 分鐘更新。公開 repo 的資料任何人都能下載，付費或內部資料請先確認。</p>
 
@@ -919,7 +924,7 @@ $('saveGhSet').addEventListener('click', () => {
 $('clearGh').addEventListener('click', () => { ls.del('gh_token'); ss.del('gh_token'); $('ghToken').value = ''; setStatus($('ghSetStatus'), '已清除權杖。', 'ok') });
 async function ghApi(method, path, body, tokenOverride){
   const token = tokenOverride || gh.token();
-  if (!token) throw new Error('尚未設定 GitHub 權杖，請到「API 設定」填寫。');
+  if (!token) throw new Error('尚未設定 GitHub 權杖，請按「GitHub 設定」填寫。');
   const r = await fetch('https://api.github.com' + path, { method, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -949,7 +954,7 @@ async function ghDel(path, msg){
   await ghApi('DELETE', `/repos/${gh.repo()}/contents/${ghPath(path)}`, { message: msg, sha, branch: gh.branch() });
 }
 $('saveGh').addEventListener('click', async () => {
-  if (!gh.repo() || !gh.token()) return setStatus($('ghStatus'), '請先到「API 設定」填寫 GitHub repo 與權杖。', 'err');
+  if (!gh.repo() || !gh.token()) return openGh('lib');
   const b = $('saveGh'); b.disabled = true;
   const log = [];
   try {
@@ -1351,7 +1356,7 @@ function renderStepPage(i){
   });
   $('pGh').addEventListener('click', async () => {
     setPrompt(k, $('pEdit').value);
-    if (!gh.repo() || !gh.token()) return setStatus($('pStatus'), '請先到「API 設定」填寫 GitHub repo 與權杖。', 'err');
+    if (!gh.repo() || !gh.token()) return openGh('report');
     const all = {};
     for (const key of ['sysStrict', 'sysLoose', ...STEPS.map((_, n) => 'step' + n)]) if (isCustom(key)) all[key] = getPrompt(key);
     setStatus($('pStatus'), '儲存到 GitHub 中…');
@@ -1441,7 +1446,7 @@ $('dlBtn').addEventListener('click', () => {
 /* ---------- 分頁 ---------- */
 function showTab(t){
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
-  for (const s of ['home','gen','report','lib','set','log','help']) $('tab-' + s).hidden = s !== t;
+  for (const s of ['home','gen','report','lib','set','gh','log','help']) $('tab-' + s).hidden = s !== t;
   window.scrollTo(0, 0);
   updateReady();
   if (t === 'log') renderLog();
@@ -1449,6 +1454,10 @@ function showTab(t){
 }
 for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('goSet').addEventListener('click', () => showTab('set'));
+let ghBackTab = 'lib';
+function openGh(from){ ghBackTab = from || 'lib'; showTab('gh'); if (!gh.repo() || !gh.token()) setStatus($('ghSetStatus'), '要儲存到 GitHub，請先填寫 repo 與權杖，存好後按「← 返回」再儲存一次。', 'err') }
+$('openGh').addEventListener('click', () => openGh('lib'));
+$('ghBack').addEventListener('click', () => showTab(ghBackTab));
 $('logFilter').addEventListener('change', renderLog);
 $('logClear').addEventListener('click', () => { const b = $('logClear'); if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = '確認清除'; return } localStorage.removeItem('gm_log'); b.dataset.confirm = ''; b.textContent = '清除紀錄'; renderLog() });
 $('logCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(logCsv()); $('logCopy').textContent = '已複製' } catch (e) { $('logCopy').textContent = '無法複製' } });
