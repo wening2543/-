@@ -38,7 +38,7 @@ main{padding:28px clamp(16px,3vw,40px) 70px;min-width:0}
  .brand{flex-direction:row;align-items:center;gap:6px}.brand .pill{font-size:16px;margin:0;padding:0 10px}.brand b{font-size:18px}.brand small{display:none}
  nav{flex-direction:row;overflow-x:auto;flex:1;scrollbar-width:none}
  nav button{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap;flex:none}
- .side-note,.side-status{display:none}
+ .side-note,.side-status,#userProfile{display:none}
 }
 section[hidden],[hidden]{display:none!important}
 .narrow{max-width:none}
@@ -233,6 +233,17 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
 </style>
 </head>
 <body>
+<div id="userGate" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(25,12,22,.68);display:grid;place-items:center;padding:20px">
+  <form id="userGateForm" class="card" style="width:min(440px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <h2 style="margin-bottom:6px">歡迎使用泡泡瑪特 AI 策略分析</h2>
+    <p class="note">請輸入姓名或暱稱，以便管理者統計網站使用情況。系統會記錄使用者名稱、瀏覽器識別碼、操作步驟、成功／失敗、模型、Token 用量及執行時間；不會傳送 API Key、GitHub 權杖、提示詞或分析內容。此名稱可日後修改。</p>
+    <label for="userNameInput">姓名／暱稱</label>
+    <input id="userNameInput" maxlength="40" required autocomplete="name" placeholder="例如：小明">
+    <p class="note">系統會另外建立此瀏覽器的識別碼；這不是帳號登入，也不代表已驗證真實身分。</p>
+    <button type="submit" class="big" style="width:100%;margin-top:12px">開始使用</button>
+    <div class="status" id="userGateStatus"></div>
+  </form>
+</div>
 <div class="app">
 <aside>
   <div class="brand"><span class="pill">POP MART</span><b>泡泡瑪特</b><small>AI 策略分析</small></div>
@@ -242,9 +253,16 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
     <button role="tab" data-tab="report" aria-selected="false"><i style="--d:var(--c3)"></i>分析報告</button>
     <button role="tab" data-tab="lib" aria-selected="false"><i style="--d:var(--c4)"></i>資料庫</button>
     <button role="tab" data-tab="set" aria-selected="false"><i style="--d:var(--c6)"></i>API 設定</button>
-    <button role="tab" data-tab="log" aria-selected="false"><i style="--d:var(--c5)"></i>呼叫紀錄</button>
+    <button role="tab" data-tab="log" aria-selected="false" hidden><i style="--d:var(--c5)"></i>呼叫紀錄</button>
     <button role="tab" data-tab="help" aria-selected="false"><i style="--d:var(--c7)"></i>使用說明</button>
   </nav>
+  <div id="userProfile" style="background:rgba(255,255,255,.14);border-radius:14px;padding:8px 10px;color:#fff">
+    <small style="display:block;opacity:.85">目前使用者</small>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <b id="userNameLabel" style="overflow-wrap:anywhere">尚未設定</b>
+      <button type="button" id="changeUser" style="min-height:30px;padding:0 9px;background:#fff;color:var(--teal);box-shadow:none;font-size:12px;flex:none">修改</button>
+    </div>
+  </div>
   <div class="side-status" id="sideStatus"></div>
   <p class="side-note">七步驟企業策略分析：由 Gemini 只參考網站內建的資料庫，從財報一路做到長期策略。</p>
 </aside>
@@ -549,7 +567,6 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
   <h3 id="h-faq">常見問題</h3>
   <details><summary>出現「API Key 無效」</summary><p>Key 貼錯或被停用。到 Google AI Studio 重新複製一組，在「API 設定」貼上並儲存。</p></details>
   <details><summary>出現「Gemini 目前使用量太高」或 high demand</summary><p>這是 Google 伺服器暫時忙碌。網頁會自動等待並重試，最多 8 次（約 5 分鐘），畫面會顯示倒數。重試期間可按「停止」取消；若仍失敗，過幾分鐘再按該步驟的「重新執行此步驟」即可，已完成的步驟不會消失。</p></details>
-  <details><summary>想查實際的錯誤代碼或 Token 用量</summary><p>到側邊欄「呼叫紀錄」。每一次呼叫（含自動重試）都會記下時間、步驟、HTTP 狀態碼（例如 200 成功、429 額度已滿、503 伺服器忙碌）、輸入／輸出／總 Token 數與錯誤訊息，可篩選只看錯誤、下載 CSV。</p></details>
   <details><summary>出現「超過使用額度」</summary><p>免費方案每分鐘可送出的量有限。稍等一分鐘再按該步驟的「重新執行此步驟」，或到「API 設定」把「每個步驟最多送出的資料字數」調低。</p></details>
   <details><summary>資料庫顯示沒有資料</summary><p>如果是直接雙擊 index.html 開啟，瀏覽器不允許讀取 data 資料夾，請在「資料庫」選擇 data 資料夾，或改用 GitHub Pages 網址開啟。</p></details>
   <details><summary>結果裡出現「資料庫中沒有相關資料」</summary><p>代表這一步缺資料。依照上方「每一步建議的資料」補充後，重新執行該步驟即可，不用整份重跑。</p></details>
@@ -569,7 +586,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- 呼叫紀錄（存在瀏覽器） ---------- */
 let apiCtx = {};
 function getLog(){ try { return JSON.parse(localStorage.getItem('gm_log') || '[]') } catch (e) { return [] } }
-function addLog(x){ try { localStorage.setItem('gm_log', JSON.stringify([x, ...getLog()].slice(0, 500))) } catch (e) {} ; if (document.getElementById('tab-log') && !document.getElementById('tab-log').hidden) renderLog() }
+function addLog(x){
+  try { localStorage.setItem('gm_log', JSON.stringify([x, ...getLog()].slice(0, 500))) } catch (e) {}
+  sendMonitorLog(x);
+  if (document.getElementById('tab-log') && !document.getElementById('tab-log').hidden) renderLog()
+}
 const LOG_COLS = [['time','時間'],['step','步驟'],['attempt','第幾次'],['status','HTTP 狀態碼'],['code','結果'],['inTok','輸入 Token'],['outTok','輸出 Token'],['thinkTok','思考 Token'],['totalTok','總 Token'],['ms','耗時(毫秒)'],['model','模型'],['msg','錯誤訊息']];
 function renderLog(){
   const all = getLog(), f = document.getElementById('logFilter').value;
@@ -593,6 +614,65 @@ const ss = {
   set(k,v){ try{ sessionStorage.setItem(k,v) }catch(e){} },
   del(k){ try{ sessionStorage.removeItem(k) }catch(e){} }
 };
+/* ---------- 使用者識別與 Google Sheets 監控 ---------- */
+const MONITOR_URL = 'https://script.google.com/macros/s/AKfycbzu_yTAg_DBv-CU1OXyzrjSMj098t60XU-07MyrYmGPM7Uvos5PFJuicqN4JlBR-kc/exec';
+const USER_NAME_KEY = 'pm_monitor_user_name';
+const USER_ID_KEY = 'pm_monitor_user_id';
+function makeUserId(){
+  try { if (crypto.randomUUID) return crypto.randomUUID() } catch(e) {}
+  return 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+let monitorUserName = (ls.get(USER_NAME_KEY) || '').trim().slice(0, 40);
+let monitorUserId = ls.get(USER_ID_KEY) || '';
+if (!monitorUserId) { monitorUserId = makeUserId(); ls.set(USER_ID_KEY, monitorUserId) }
+function updateUserProfile(){
+  const el = $('userNameLabel');
+  if (el) el.textContent = monitorUserName || '尚未設定';
+}
+function openUserGate(){
+  $('userNameInput').value = monitorUserName;
+  $('userGate').hidden = false;
+  setTimeout(() => $('userNameInput').focus(), 30);
+}
+$('userGateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('userNameInput').value.trim().replace(/[\r\n\t]/g, ' ').slice(0, 40);
+  if (!name) { setStatus($('userGateStatus'), '請輸入姓名或暱稱。', 'err'); return }
+  monitorUserName = name;
+  ls.set(USER_NAME_KEY, name);
+  updateUserProfile();
+  $('userGate').hidden = true;
+});
+$('changeUser').addEventListener('click', openUserGate);
+function sendMonitorLog(x){
+  if (!monitorUserName) return;
+  const status = Number(x.status) || 0;
+  const payload = {
+    requestId: makeUserId(),
+    timestamp: new Date().toISOString(),
+    userName: monitorUserName,
+    userId: monitorUserId,
+    step: String(x.step || '未分類').slice(0, 80),
+    result: status >= 200 && status < 300 ? '成功' : '失敗',
+    model: String(x.model || MODEL).slice(0, 80),
+    inputTokens: Number(x.inTok) || 0,
+    outputTokens: Number(x.outTok) || 0,
+    thoughtTokens: Number(x.thinkTok) || 0,
+    totalTokens: Number(x.totalTok) || 0,
+    durationMs: Number(x.ms) || 0,
+    errorCode: String(x.code || (status ? 'HTTP_' + status : 'NETWORK')).slice(0, 80),
+    httpStatus: status
+  };
+  try {
+    fetch(MONITOR_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- 設定 ---------- */
@@ -1399,6 +1479,9 @@ function updateReady(){
 $('stepChecks').addEventListener('change', updateReady);
 $('toReport').addEventListener('click', () => showTab('report'));
 
+if (location.hash === '#admin') document.querySelector('[data-tab="log"]').hidden = false;
+updateUserProfile();
+if (!monitorUserName) openUserGate();
 loadSettings(); loadGhSettings(); fillHistory(); fillSys(); renderTabs(); loadSiteData(); loadSitePrompts();
 if (!report) report = history()[0] || null; if (report) render();
 showTab('home');
