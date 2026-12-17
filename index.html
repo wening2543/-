@@ -236,8 +236,7 @@ aside,#needKey,main>section:not(#tab-report),#out>.row,#runBar,#repStatus,#stepT
 <div id="userGate" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(25,12,22,.68);display:grid;place-items:center;padding:20px">
   <form id="userGateForm" class="card" style="width:min(440px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)">
     <h2 style="margin-bottom:6px">歡迎使用泡泡瑪特 AI 策略分析</h2>
-    <p class="note">請輸入姓名或暱稱，以便管理者確認進入網站的人。
-     系統會記錄使用者名稱、操作步驟、成功／失敗、模型、Token 用量及執行時間；不會傳送 API Key、GitHub 權杖、提示詞或分析內容。此名稱可日後修改。</p>
+    <p class="note">請輸入姓名或暱稱，以便管理者統計網站使用情況。系統會記錄使用者名稱、瀏覽器識別碼、操作步驟、成功／失敗、模型、Token 用量及執行時間；不會傳送 API Key、GitHub 權杖、提示詞或分析內容。此名稱可日後修改。</p>
     <label for="userNameInput">姓名／暱稱</label>
     <input id="userNameInput" maxlength="40" required autocomplete="name" placeholder="例如：小明">
     <p class="note">系統會另外建立此瀏覽器的識別碼；這不是帳號登入，也不代表已驗證真實身分。</p>
@@ -1129,14 +1128,21 @@ function fillSys(){ $('sysStrict').value = getPrompt('sysStrict'); $('sysLoose')
 $('saveSys').addEventListener('click', () => { setPrompt('sysStrict', $('sysStrict').value); setPrompt('sysLoose', $('sysLoose').value); gs( '已儲存共通規則（這台電腦）。', 'ok') });
 $('resetSys').addEventListener('click', () => { delete PROMPTS.local.sysStrict; delete PROMPTS.local.sysLoose; delete PROMPTS.site.sysStrict; delete PROMPTS.site.sysLoose; ls.set('gm_prompts', JSON.stringify(PROMPTS.local)); fillSys(); gs( '已還原預設規則。按任一步驟頁的「儲存提示詞到 GitHub」可同步到網站。', 'ok') });
 
+/* 取出每步結尾的「本步重點摘要」，傳給後面步驟；舊報告沒有摘要時用全文 */
+function digestOf(text){
+  const t = text || '';
+  const m = t.match(/(?:^|\n)[#*\s]*本步重點摘要[*：:\s]*\n([\s\S]+)$/);
+  return m && m[1].trim() ? m[1].trim().slice(0, 1000) : t;
+}
 function fill(s, d){ return s.replace(/\{(\w+)\}/g, (m, k) => k in d ? (d[k] || '（未填）') : m) }
 function buildStepPrompt(i, d, prev, ctx){
   let p = '';
   p += ctx.length ? `# 參考資料（共 ${ctx.length} 份）\n` + ctx.map(f => `\n<<<資料開始【${f.file}】${f.partial ? '（節錄）' : ''}>>>\n${f.text}\n<<<資料結束【${f.file}】>>>`).join('\n') + '\n\n' : '# 參考資料\n（本步驟沒有任何參考資料）\n\n';
   p += `# 分析設定\n分析企業：${d.company}\n財報年度：${d.years}\n中國競爭者：${d.cnComp}\n美國競爭者：${d.usComp}\n` + (d.currency ? `財務數字幣別：${d.currency}\n` : '') + (d.audience ? `報告用途：${d.audience}（請依此調整用語與深度）\n` : '') + (d.detail ? `詳細程度：${d.detail}\n` : '') + (d.focus ? `分析重點：${d.focus}\n` : '');
-  if (prev.length) p += `\n# 前面步驟已完成的分析（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
+  if (prev.length) p += `\n# 前面步驟的重點摘要（請延續並保持一致）\n` + prev.map(x => `\n===== 步驟${x.i + 1}：${STEPS[x.i].t} =====\n${x.text}`).join('\n') + '\n';
   p += `\n# 任務\n` + fill(getPrompt('step' + i), d);
   p += `\n\n# 輸出格式規定\n只用標準 Markdown（標題、條列、表格、粗體）。不要使用 LaTeX 數學式（不要出現 $ 符號或 \\frac、\\sum 等指令），公式請用一般文字表示，例如「HHI = Σ(各家市占率²)」。不要使用 HTML 標籤（例如 <br>），表格儲存格內需要分行時改用「；」分隔。表格一律用 Markdown 表格，不要用 LaTeX 表格語法（例如 \\multicolumn、\\hline），也不要合併儲存格，每一列的欄數要和標題列相同。不要輸出 [cite] 之類的引用標記，出處一律用【檔名】。`;
+  p += `\n\n# 結尾重點摘要\n全文最後加一個標題「## 本步重點摘要」，用 300–500 字條列本步驟最重要的結論、關鍵數字與判斷，供後續步驟引用。這段之後不要再寫任何內容。`;
   return p;
 }
 
@@ -1304,7 +1310,7 @@ async function makeSummary(){
   stopFlag = false; $('runBar').hidden = false;
   gs('正在產生總決策摘要…');
   const done = Object.keys(report.steps).map(Number).sort((a, b) => a - b);
-  const prompt = `以下是「${report.input.company}」的企業策略分析結果（共 ${done.length} 個步驟）：\n` + done.map(i => `\n===== 步驟${i + 1}：${STEPS[i].t} =====\n${report.steps[i].text}`).join('\n') +
+  const prompt = `以下是「${report.input.company}」的企業策略分析結果（共 ${done.length} 個步驟）：\n` + done.map(i => `\n===== 步驟${i + 1}：${STEPS[i].t} =====\n${digestOf(report.steps[i].text)}`).join('\n') +
     `\n\n# 任務\n請撰寫放在整份報告最前面的「總決策摘要」，讓讀者一分鐘內掌握結論。以 Markdown 輸出，不要寫標題「總決策摘要」，直接從內容開始：\n### 一句話結論\n### 關鍵決策（表格：決策｜理由｜依據步驟）\n列 3–5 項。\n### 優先目標市場與策略方向\n### 最需優先解決的問題（前 3 項）\n### 短期／中期／長期行動重點（表格：期程｜行動｜KPI）\n全文約 400–700 字。只能根據上面的分析內容，不得新增任何數字或事實。報告用途：${report.input.audience || '課堂報告'}。` +
     `\n\n# 輸出格式規定\n只用標準 Markdown。不要使用 LaTeX、HTML 標籤或合併儲存格；每一列欄數與標題列相同。`;
   try {
@@ -1405,7 +1411,7 @@ async function run(idx, reuse){
     const i = idx[n];
     $('genProg').style.width = (n / idx.length * 100) + '%';
     gs( `正在執行步驟 ${i + 1}：${STEPS[i].t}（${n + 1}/${idx.length}），每步約 30–90 秒…`);
-    const prev = chain ? Object.keys(report.steps).map(Number).filter(j => j < i).sort((a, b) => a - b).map(j => ({ i: j, text: report.steps[j].text })) : [];
+    const prev = chain ? Object.keys(report.steps).map(Number).filter(j => j < i).sort((a, b) => a - b).map(j => ({ i: j, text: digestOf(report.steps[j].text) })) : [];
     try {
       const ctx = contextFor(i, d);
       const r = await callGemini(sys, buildStepPrompt(i, d, prev, ctx), `步驟 ${i + 1}：`);
